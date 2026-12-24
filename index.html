@@ -58,18 +58,23 @@
   #goal .txt { font-size:12px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #goal .rw { font-size:11px; color:var(--lime); white-space:nowrap; }
 
-  #side-btns { position:fixed; right:calc(var(--sR) + 8px); bottom:calc(var(--dock-h, 142px) + var(--sB) + 8px); display:grid; grid-template-columns:repeat(2, 44px); gap:6px; z-index:22; }
-  #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:11px; }
+  #side-btns { position:fixed; right:calc(var(--sR) + 8px); bottom:calc(var(--dock-h, 142px) + var(--sB) + 8px); display:flex; flex-direction:column; align-items:flex-end; gap:6px; z-index:22; }
+  #side-btns .cam-group { display:flex; border:2px solid var(--line); box-shadow:0 3px 0 rgba(0,0,0,.3); }
+  #side-btns .cam-group .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:10px; border:0; border-right:2px solid var(--line); box-shadow: inset 0 2px 0 #6d6d6e, inset 0 -2px 0 #5a5b5c; }
+  #side-btns .cam-group .ore-btn:last-child { border-right:0; }
+  #side-btns .cam-group .ore-btn:active { transform:none; background:#313233; box-shadow: inset 0 2px 0 #5a5b5c, inset 0 -1px 0 #464747; }
+  #side-btns .act-group { display:flex; gap:5px; width:132px; }
+  #side-btns .act-group .ore-btn { flex:1; height:44px; min-height:44px; padding:0 6px; font-size:11px; }
 
-  /* Dock */
-  #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:8px calc(var(--sR) + 10px) calc(var(--sB) + 8px) calc(var(--sL) + 10px); }
-  #tabs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0; max-width:540px; margin:0 0 8px; }
-  .tab { position:relative; min-height:44px; padding:6px 10px; font-size:12px; font-weight:600; letter-spacing:.2px; background:#343536; color:#cfd0d3; border:2px solid var(--line); box-shadow: inset 0 2px 0 #4d4e50, inset 0 -2px 0 #262728; white-space:nowrap; }
+  /* Dock: category tabs above, item bar at the very bottom */
+  #dock { position:fixed; left:0; right:0; bottom:0; background:transparent; border:0; box-shadow:none; z-index:25; padding:0; }
+  #tabs { display:grid; grid-template-columns:repeat(3, minmax(0, 160px)); justify-content:center; gap:0; margin:0; padding:8px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
+  .tab { position:relative; min-height:44px; padding:6px 10px; font-size:12px; font-weight:500; letter-spacing:.2px; background:#2c2d2e; color:#cfd0d3; border:2px solid var(--line); border-bottom:0; box-shadow: inset 0 2px 0 #48494a; white-space:nowrap; }
   .tab + .tab { border-left-width:0; }
-  .tab:hover { background:#444547; color:#fff; }
+  .tab:hover { background:#3c3d3f; color:#fff; }
   .tab:focus-visible { z-index:2; outline:2px solid var(--gold); outline-offset:-2px; }
-  .tab.active { z-index:1; background:var(--primary); color:#fff; box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
-  #cards { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 4px; scrollbar-width:thin; touch-action:pan-x; }
+  .tab.active { z-index:1; background:var(--primary); color:#fff; border-color:var(--line); box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
+  #cards { display:flex; gap:8px; overflow-x:auto; padding:8px calc(var(--sR) + 10px) calc(var(--sB) + 8px) calc(var(--sL) + 10px); background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); scrollbar-width:thin; touch-action:pan-x; }
   #cards::-webkit-scrollbar { height:5px; }
   #cards::-webkit-scrollbar-thumb { background:#58585a; }
   .card { position:relative; flex:none; width:112px; min-height:92px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
@@ -167,16 +172,15 @@
     #goal .tag { font-size:10px; }
     #goal .txt { font-size:11px; }
     #goal .rw { display:none; }
-    #dock { display:flex; align-items:center; gap:10px; padding:6px calc(var(--sR) + 10px) calc(var(--sB) + 6px) calc(var(--sL) + 10px); }
-    #tabs { flex:0 0 auto; display:grid; grid-template-columns:repeat(3, 86px); max-width:none; margin:0; gap:0; }
-    .tab { min-height:44px; padding:4px 6px; font-size:11px; }
-    #cards { flex:1; min-width:0; padding:2px 2px 2px 10px; border-left:2px solid #3c3d3f; gap:6px; align-items:center; }
-    .card { width:98px; min-height:62px; height:62px; padding:4px 5px; gap:2px; justify-content:center; }
+    #tabs { width:100%; grid-template-columns:repeat(3, minmax(0, 170px)); justify-content:center; padding:6px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
+    .tab { min-height:44px; padding:4px 8px; font-size:11px; }
+    #cards { justify-content:center; align-items:center; gap:6px; padding:6px calc(var(--sR) + 10px) calc(var(--sB) + 6px) calc(var(--sL) + 10px); border-top-width:2px; }
+    .card { flex:1 1 0; width:auto; min-width:96px; max-width:190px; min-height:62px; height:62px; padding:4px 5px; gap:2px; justify-content:center; }
     .card svg, .card .swatch { width:24px; height:24px; }
     .card .nm { font-size:10.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
     .card .cost { font-size:9.5px; }
     .card .sub { display:none; }
-    #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); grid-template-columns:repeat(2, 44px); gap:5px; }
+    #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); }
     #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:11px; max-width:min(90vw, 380px); }
     .modal { padding:10px 12px; }
     #title .modal, #menu .modal { width:min(480px, 96vw); }
@@ -229,11 +233,15 @@
 </header>
 
 <div id="side-btns">
-  <button class="ore-btn" id="btn-rot" aria-label="Putar kamera 90 derajat" title="Putar kamera">ROT</button>
-  <button class="ore-btn" id="btn-zin" aria-label="Perbesar kamera" title="Perbesar">+</button>
-  <button class="ore-btn" id="btn-zout" aria-label="Perkecil kamera" title="Perkecil">-</button>
-  <button class="ore-btn" id="btn-walk" aria-label="Masuk mode jalan orang pertama" title="Jalan (FPS)">JALAN</button>
-  <button class="ore-btn" id="btn-menu" aria-label="Buka menu jeda" title="Menu">MENU</button>
+  <div class="cam-group" role="group" aria-label="Kontrol kamera">
+    <button class="ore-btn" id="btn-rot" aria-label="Putar kamera 90 derajat" title="Putar kamera">ROT</button>
+    <button class="ore-btn" id="btn-zin" aria-label="Perbesar kamera" title="Perbesar">+</button>
+    <button class="ore-btn" id="btn-zout" aria-label="Perkecil kamera" title="Perkecil">-</button>
+  </div>
+  <div class="act-group">
+    <button class="ore-btn primary" id="btn-walk" aria-label="Masuk mode jalan orang pertama" title="Jalan (FPS)">JALAN</button>
+    <button class="ore-btn" id="btn-menu" aria-label="Buka menu jeda" title="Menu">MENU</button>
+  </div>
 </div>
 
 <div id="fps-ui" aria-hidden="true">
