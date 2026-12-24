@@ -2,29 +2,35 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>KodeKota 3D</title>
-<meta name="description" content="City builder 3D bertema hacker: bangun kota, kelola listrik, air, data, dan bahagiakan warga.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeoTown</title>
+<meta name="description" content="LeoTown: bangun negara dari pulau-pulau Indonesia, kelola zona, jalan, pipa, listrik, lalu jelajahi dari sudut mata karakter 3D.">
 <style>
-  @font-face { font-family: 'OreSeven'; src: url('assets/fonts/minecraft-seven.ttf') format('truetype'); font-display: swap; }
-  @font-face { font-family: 'OreTen'; src: url('assets/fonts/minecraft-ten.otf') format('opentype'); font-display: swap; }
+  @font-face { font-family:'OreSeven'; src:url('assets/fonts/minecraft-seven.ttf') format('truetype'); font-display:swap; }
+  @font-face { font-family:'OreTen'; src:url('assets/fonts/minecraft-ten.otf') format('opentype'); font-display:swap; }
+  :root { --font-ui: ui-sans-serif, system-ui, Roboto, "Segoe UI", sans-serif; --font-head:'OreTen', var(--font-ui); }
 
   :root {
     --bg:#0b171d; --panel:#313233; --panel-dark:#242425; --line:#1e1e1f;
-    --text:#ffffff; --muted:#b1b2b5; --primary:#3c8527; --primary-hi:#639d52; --primary-lo:#50913d; --primary-depth:#1d4d13;
+    --text:#ffffff; --muted:#c6c7ca;
+    --primary:#3c8527; --primary-hi:#639d52; --primary-lo:#50913d; --primary-depth:#1d4d13;
     --danger:#ca3636; --danger-hi:#d55e5e; --danger-lo:#cf4a4a; --danger-depth:#ad1d1d;
-    --blue:#067bff; --cyan:#6cc349; --lime:#a0e081; --gold:#ffc42b;
+    --gold:#ffd166; --lime:#a0e081; --amber:#ffb454;
+    --sT:env(safe-area-inset-top,0px); --sR:env(safe-area-inset-right,0px);
+    --sB:env(safe-area-inset-bottom,0px); --sL:env(safe-area-inset-left,0px);
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:'OreSeven', ui-monospace, monospace; user-select:none; -webkit-user-select:none; touch-action:none; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:13px; user-select:none; -webkit-user-select:none; touch-action:none; }
   canvas { display:block; }
-  button { font:inherit; color:inherit; cursor:pointer; }
+  button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
+  button:disabled { cursor:not-allowed; }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
 
-  /* ---------------- Ore UI building blocks ---------------- */
-  .ore-panel { background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.25), 0 4px 0 rgba(0,0,0,.35); }
-  .ore-btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; font-family:'OreSeven', monospace; font-size:13px; line-height:1.25; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.45); background:#48494a; border:2px solid var(--line); border-radius:0; box-shadow: inset 0 2px 0 #6d6d6e, inset 0 -2px 0 #5a5b5c, 0 4px 0 #313233; transition:background .06s; }
+  /* Ore UI controls: flat pixel bevels, crisp outline, depth only on primary/direct actions */
+  .ore-panel { background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.25); }
+  .ore-btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 12px; font-family:var(--font-ui); font-size:12px; font-weight:600; letter-spacing:.2px; line-height:1.25; color:#fff; background:#48494a; border:2px solid var(--line); border-radius:0; box-shadow: inset 0 2px 0 #6d6d6e, inset 0 -2px 0 #5a5b5c, 0 4px 0 #313233; }
   .ore-btn:hover { background:#58585a; box-shadow: inset 0 2px 0 #9b9b9c, inset 0 -2px 0 #8a8a8b, 0 4px 0 #313233; }
-  .ore-btn:active, .ore-btn.active-press { transform:translateY(3px); background:#313233; box-shadow: inset 0 2px 0 #5a5b5c, inset 0 -1px 0 #464747; }
+  .ore-btn:active { transform:translateY(3px); background:#313233; box-shadow: inset 0 2px 0 #5a5b5c, inset 0 -1px 0 #464747; }
   .ore-btn.primary { background:var(--primary); box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo), 0 4px 0 var(--primary-depth); }
   .ore-btn.primary:hover { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #6a9260, 0 4px 0 var(--primary-depth); }
   .ore-btn.primary:active { transform:translateY(3px); background:var(--primary-depth); box-shadow: inset 0 2px 0 #4a7142, inset 0 -1px 0 #345f2b; }
@@ -32,137 +38,205 @@
   .ore-btn.danger:hover { background:#c02d2d; }
   .ore-btn.danger:active { transform:translateY(3px); background:var(--danger-depth); box-shadow: inset 0 2px 0 #bd4a4a, inset 0 -1px 0 #b53434; }
   .ore-btn.secondary { color:#1e1e1f; text-shadow:none; background:#d0d1d4; box-shadow: inset 0 2px 0 #e3e3e5, inset 0 -2px 0 #e3e3e5, 0 4px 0 #58585a; }
-  .ore-btn:disabled { opacity:.55; pointer-events:none; }
-  .pixel { image-rendering:pixelated; }
+  .ore-btn.secondary:hover { background:#b1b2b5; }
+  .ore-btn:disabled { background:#3a3b3c; color:#a9aaad; text-shadow:none; box-shadow: inset 0 2px 0 #4b4c4d, inset 0 -2px 0 #2a2b2c; transform:none; }
 
-  /* ---------------- HUD ---------------- */
-  #hud { position:fixed; inset:max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left)); display:flex; flex-direction:column; gap:6px; pointer-events:none; z-index:20; }
+  /* HUD */
+  #hud { position:fixed; inset:calc(var(--sT) + 8px) calc(var(--sR) + 8px) auto calc(var(--sL) + 8px); display:flex; flex-direction:column; gap:5px; pointer-events:none; z-index:20; }
   #res-row { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
-  .chip { display:flex; align-items:center; gap:5px; background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 3px 0 rgba(0,0,0,.35); padding:4px 7px; min-height:30px; }
+  .brand { font-family:var(--font-head); font-size:18px; letter-spacing:.8px; color:var(--lime); margin-right:3px; }
+  .chip { display:flex; align-items:center; gap:5px; background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); padding:4px 8px; min-height:32px; }
   .chip .ico { width:14px; height:14px; flex:none; }
-  .chip .val { font-size:13px; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.45); font-variant-numeric:tabular-nums; }
-  .chip .lbl { font-size:9px; color:var(--muted); }
-  .chip.bad .val { color:#fb7876; }
+  .chip .val { font-size:14px; font-weight:600; color:#fff; font-variant-numeric:tabular-nums; }
+  .chip .lbl { font-size:10px; color:var(--muted); letter-spacing:.2px; }
+  .chip.bad .val { color:#ffb3b3; }
   .chip.good .val { color:#7fff1f; }
-  .brand { font-family:'OreTen', sans-serif; font-size:20px; letter-spacing:1px; color:var(--lime); text-shadow:2px 2px 0 #103a12, 0 0 12px rgba(108,195,73,.45); margin-right:4px; }
-  #goal { align-self:flex-start; max-width:min(94vw, 520px); display:flex; align-items:center; gap:8px; padding:5px 8px; pointer-events:none; }
-  #goal .tag { color:var(--gold); font-size:10px; letter-spacing:1px; white-space:nowrap; }
-  #goal .txt { font-size:11px; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.4); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #goal .rw { font-size:10px; color:var(--lime); white-space:nowrap; }
-  #goal.done .txt { color:#7fff1f; }
+  #goal { align-self:flex-start; max-width:min(96vw, 620px); display:flex; align-items:center; gap:7px; padding:4px 9px; min-height:28px; }
+  #goal .tag { color:var(--gold); font-size:11px; font-weight:600; white-space:nowrap; }
+  #goal .txt { font-size:12px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #goal .rw { font-size:11px; color:var(--lime); white-space:nowrap; }
 
-  #side-btns { position:fixed; right:max(8px, env(safe-area-inset-right)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px; z-index:19; }
-  #side-btns .ore-btn { width:42px; height:38px; padding:0; font-size:11px; }
+  #side-btns { position:fixed; right:calc(var(--sR) + 8px); bottom:calc(var(--dock-h, 142px) + var(--sB) + 8px); display:grid; grid-template-columns:repeat(2, 44px); gap:6px; z-index:22; }
+  #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:10px; }
 
-  #log { position:fixed; left:max(8px, env(safe-area-inset-left)); bottom:150px; width:min(300px, 42vw); background:rgba(10,14,16,.82); border:2px solid var(--line); box-shadow:0 3px 0 rgba(0,0,0,.3); padding:6px 8px; font-size:10px; line-height:1.55; color:#8fe6c0; pointer-events:none; z-index:15; }
-  #log div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #log div:before { content:'> '; color:var(--lime); }
-  #log .warn { color:#ffd166; }
-
-  /* ---------------- dock ---------------- */
-  #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow:0 -4px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-  #tabs { display:flex; gap:4px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
-  #tabs::-webkit-scrollbar { display:none; }
-  .tab { flex:none; padding:6px 10px; font-size:11px; letter-spacing:.5px; background:#3a3b3c; color:#c7c8cb; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657; text-shadow:1px 1px 0 rgba(0,0,0,.4); }
+  /* Dock */
+  #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:6px calc(var(--sR) + 8px) calc(var(--sB) + 8px) calc(var(--sL) + 8px); }
+  #tabs { display:flex; gap:4px; padding-bottom:6px; }
+  .tab { flex:1 1 0; max-width:220px; min-height:44px; padding:6px 8px; font-size:12px; font-weight:600; letter-spacing:.2px; background:#3a3b3c; color:#d5d6d9; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657; }
+  .tab:hover { background:#48494a; }
   .tab.active { background:var(--primary); color:#fff; box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
-  #cards { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; }
-  #cards::-webkit-scrollbar { height:6px; }
+  #cards { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 5px; scrollbar-width:thin; touch-action:pan-x; }
+  #cards::-webkit-scrollbar { height:5px; }
   #cards::-webkit-scrollbar-thumb { background:#58585a; }
-  .card { flex:none; width:104px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; gap:3px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c, 0 3px 0 #17181a; color:#fff; text-align:center; }
+  .card { flex:none; width:104px; min-height:88px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
   .card:hover { background:#48494a; }
-  .card.selected { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #1d4d13, 0 0 0 2px var(--lime), 0 0 14px rgba(108,195,73,.55); }
-  .card.locked { opacity:.55; }
-  .card svg { width:28px; height:28px; }
-  .card .nm { font-size:11px; line-height:1.2; text-shadow:1px 1px 0 rgba(0,0,0,.5); }
-  .card .cost { font-size:10px; color:#ffe08a; display:flex; align-items:center; gap:3px; }
-  .card .lock { font-size:9px; color:#ff9b9b; }
-  .card .sub { font-size:8px; color:var(--muted); }
+  .card.selected { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #1d4d13, 0 0 0 2px var(--lime); }
+  .card svg, .card .swatch { width:28px; height:28px; flex:none; }
+  .card .swatch { border:2px solid var(--line); display:grid; place-items:center; font-family:'OreTen', sans-serif; font-size:15px; color:#14242a; }
+  .card .nm { font-size:11px; font-weight:600; line-height:1.2; }
+  .card .cost { font-size:10px; color:#ffe08a; line-height:1.2; }
+  .card .sub { font-size:9.5px; color:var(--muted); line-height:1.25; }
 
-  #toast { position:fixed; left:50%; top:96px; transform:translate(-50%, -10px); max-width:92vw; padding:8px 14px; background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 rgba(0,0,0,.4); font-size:12px; text-shadow:2px 2px 0 rgba(0,0,0,.45); opacity:0; transition:opacity .15s, transform .15s; pointer-events:none; z-index:40; text-align:center; }
+  #toast { position:fixed; left:50%; bottom:calc(var(--dock-h, 142px) + var(--sB) + 14px); transform:translate(-50%, 6px); max-width:min(92vw, 460px); padding:8px 13px; background:var(--panel); border:2px solid var(--line); box-shadow:0 4px 0 rgba(0,0,0,.3); font-size:12px; line-height:1.45; opacity:0; transition:opacity .15s, transform .15s; pointer-events:none; z-index:40; text-align:center; }
   #toast.show { opacity:1; transform:translate(-50%, 0); }
   #toast.good { color:#7fff1f; border-color:#2c5c1e; }
   #toast.bad { color:#ffb3b3; border-color:#5a1f1f; }
 
-  /* ---------------- modals / screens ---------------- */
-  .overlay { position:fixed; inset:0; display:none; place-items:center; padding:16px; background:rgba(4,10,14,.62); z-index:50; }
+  /* Modals */
+  .overlay { position:fixed; inset:0; display:none; place-items:center; padding:calc(var(--sT) + 8px) calc(var(--sR) + 8px) calc(var(--sB) + 8px) calc(var(--sL) + 8px); background:rgba(4,10,14,.66); z-index:50; }
   .overlay.show { display:grid; }
-  .modal { width:min(360px, 94vw); max-height:92vh; overflow:auto; padding:16px; }
-  .modal h2 { margin:0 0 4px; font-family:'OreTen', sans-serif; font-size:22px; letter-spacing:1px; color:var(--gold); text-shadow:2px 2px 0 rgba(0,0,0,.5); }
-  .modal h3 { margin:0 0 10px; font-size:12px; font-weight:normal; color:var(--muted); }
-  .modal p { margin:6px 0; font-size:12px; line-height:1.55; color:#e6e8eb; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .modal { width:min(390px, 94vw); max-height:94vh; overflow:auto; padding:16px; }
+  .modal h2 { margin:0 0 4px; font-family:var(--font-head); font-size:22px; letter-spacing:.8px; color:var(--gold); }
+  .modal h3 { margin:0 0 9px; font-size:12px; font-weight:400; color:var(--muted); line-height:1.45; }
+  .modal p { margin:6px 0; font-size:13px; line-height:1.55; color:#e6e8eb; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .row .ore-btn { flex:1; }
-  .stat-line { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:2px solid rgba(0,0,0,.25); font-size:12px; }
-  .stat-line span:last-child { color:var(--lime); }
+  #ins-upgrade { flex:1 1 100%; }
+  .stat-line { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0; border-bottom:2px solid rgba(0,0,0,.25); font-size:12px; text-align:left; }
+  .stat-line span:last-child { color:var(--lime); text-align:right; }
+  .stat-line span.bad { color:#ffb3b3; }
+  .stat-line span.warn { color:var(--amber); }
   .pips { display:inline-flex; gap:3px; vertical-align:middle; }
-  .pip { width:10px; height:10px; border:2px solid var(--line); background:#48494a; }
-  .pip.on { background:var(--cyan); box-shadow:0 0 6px rgba(108,195,107,.6); }
+  .pip { width:11px; height:11px; border:2px solid var(--line); background:#48494a; }
+  .pip.on { background:var(--lime); }
 
-  #title .modal, #menu .modal { width:min(430px, 94vw); text-align:center; }
-  #title h1 { font-family:'OreTen', sans-serif; font-size:clamp(34px, 9vw, 56px); margin:0; letter-spacing:2px; line-height:1; color:var(--lime); text-shadow:3px 3px 0 #103a12, 0 0 18px rgba(108,195,73,.5); }
-  #title .sub { font-size:12px; color:var(--gold); margin:8px 0 12px; letter-spacing:1px; }
-  #title .desc { font-size:12px; color:#d8dde3; line-height:1.65; margin:0 0 8px; }
-  #title .hint { font-size:10px; color:var(--muted); line-height:1.7; margin:8px 0 0; }
-  .scan { position:relative; overflow:hidden; }
-  .scan:after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+  #title .modal, #menu .modal { width:min(440px, 94vw); text-align:center; }
+  #title h1 { font-family:var(--font-head); font-size:clamp(36px, 9vw, 54px); margin:0; letter-spacing:1.5px; line-height:1; color:var(--lime); text-shadow:3px 3px 0 #103a12; }
+  #title .sub { font-size:12px; color:var(--gold); margin:8px 0 12px; letter-spacing:.5px; font-weight:600; }
+  #title .desc { font-size:13px; color:#e6e8eb; line-height:1.6; margin:0 0 8px; }
+  #title .hint { font-size:11px; color:var(--muted); line-height:1.65; margin:8px 0 0; }
+  #history { margin-top:10px; padding:8px; background:var(--panel-dark); border:2px solid var(--line); text-align:left; font-size:10px; line-height:1.6; color:#d8e6dd; max-height:110px; overflow:auto; }
+  #history div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #history div:before { content:'> '; color:var(--lime); }
 
-  @media (max-width: 640px) {
-    .brand { font-size:15px; }
-    .chip { padding:3px 5px; min-height:26px; gap:4px; }
-    .chip .val { font-size:11px; }
-    .chip .lbl { display:none; }
+  /* Island picker */
+  #island .modal { width:min(520px, 95vw); text-align:left; }
+  #island .island-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; margin-top:8px; }
+  .island-card { display:flex; align-items:center; gap:8px; padding:7px 8px; min-height:58px; text-align:left; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657; color:#fff; font-family:var(--font-ui); }
+  .island-card:hover { background:#48494a; }
+  .island-card svg { width:44px; height:44px; flex:none; border:2px solid var(--line); background:#123a55; }
+  .island-card .ic-name { display:block; font-size:12px; font-weight:600; line-height:1.25; }
+  .island-card .ic-bonus { display:block; font-size:10px; color:var(--muted); line-height:1.3; margin-top:2px; }
+  #island .back-row { margin-top:10px; }
+
+  /* Settings segmented buttons */
+  .seg-row { display:flex; gap:4px; margin-top:6px; }
+  .seg { flex:1; min-height:44px; padding:4px 6px; background:#3a3b3c; border:2px solid var(--line); color:#d5d6d9; font-family:var(--font-ui); font-size:11px; font-weight:600; box-shadow: inset 0 2px 0 #555657; }
+  .seg.active { background:var(--primary); color:#fff; box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
+  .set-label { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:11px; font-weight:600; color:#e6e8eb; }
+  .set-note { margin-top:4px; font-size:10px; color:var(--muted); line-height:1.4; text-align:left; }
+
+  /* First-person walk mode */
+  #fps-ui { position:fixed; inset:0; z-index:18; display:none; pointer-events:none; }
+  body.walking #fps-ui { display:block; }
+  body.walking #dock, body.walking #side-btns { display:none; }
+  body.walking #toast { bottom:calc(var(--sB) + 64px); }
+  #fps-ui .cross { position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; opacity:.8; }
+  #fps-ui .cross:before, #fps-ui .cross:after { content:''; position:absolute; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.45); }
+  #fps-ui .cross:before { left:6px; top:0; width:2px; height:14px; }
+  #fps-ui .cross:after { top:6px; left:0; height:2px; width:14px; }
+  #fps-ui .fps-hint { position:absolute; left:50%; top:calc(var(--sT) + 42px); transform:translateX(-50%); background:rgba(24,26,28,.82); border:2px solid var(--line); padding:4px 10px; font-size:11px; color:#e6e8eb; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+  #btn-walk-exit { position:absolute; left:50%; bottom:calc(var(--sB) + 10px); transform:translateX(-50%); pointer-events:auto; min-height:44px; }
+  #joy-base { position:absolute; left:calc(var(--sL) + 22px); bottom:calc(var(--sB) + 16px); width:112px; height:112px; border-radius:50%; border:2px solid rgba(255,255,255,.4); background:rgba(24,26,28,.42); display:none; place-items:center; }
+  #joy-knob { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(0,0,0,.35); transform:translate(0,0); }
+  body.touchwalk #joy-base { display:grid; }
+
+  /* Landscape phone: one slim HUD row and one compact toolbar row, world gets the rest */
+  @media (orientation: landscape) and (max-height: 540px) {
+    :root { --dock-h:72px; }
+    #hud { flex-direction:row; align-items:center; gap:5px; inset:calc(var(--sT) + 5px) calc(var(--sR) + 6px) auto calc(var(--sL) + 6px); }
+    #res-row { flex:0 0 auto; flex-wrap:nowrap; gap:4px; overflow:visible; }
+    .brand { display:none; }
+    .chip { min-height:32px; padding:2px 5px; gap:3px; position:relative; }
+    .chip .ico { width:13px; height:13px; }
+    .chip .val { font-size:12px; }
+    .chip .lbl { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    #goal { flex:1; min-width:0; max-width:none; min-height:32px; padding:2px 8px; }
+    #goal .tag { font-size:9px; }
+    #goal .txt { font-size:10px; }
     #goal .rw { display:none; }
-    #log { display:none; }
-    #side-btns .ore-btn { width:38px; height:34px; font-size:10px; }
-    .card { width:92px; }
-    #toast { top:118px; font-size:11px; }
+    #dock { display:flex; align-items:center; gap:6px; padding:6px calc(var(--sR) + 6px) calc(var(--sB) + 6px) calc(var(--sL) + 6px); }
+    #tabs { flex:0 0 auto; padding:0; gap:4px; }
+    .tab { flex:0 0 auto; max-width:none; min-height:44px; padding:4px 10px; font-size:10px; }
+    #cards { flex:1; min-width:0; padding:1px 2px 3px; gap:5px; align-items:center; }
+    .card { width:86px; min-height:58px; height:58px; padding:3px 4px; gap:1px; justify-content:center; }
+    .card svg, .card .swatch { width:20px; height:20px; }
+    .card .nm { font-size:10px; }
+    .card .cost { font-size:9px; }
+    .card .sub { display:none; }
+    #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); grid-template-columns:repeat(2, 44px); gap:5px; }
+    #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:10px; max-width:min(90vw, 380px); }
+    .modal { padding:10px 12px; }
+    #title .modal, #menu .modal { width:min(480px, 96vw); }
+    #title h1 { font-size:30px; }
+    #title .sub { margin:3px 0 5px; font-size:10px; }
+    #title .desc { font-size:10px; line-height:1.42; margin:0 0 2px; }
+    #title .hint { font-size:9px; line-height:1.4; margin-top:3px; }
+    .modal h2 { font-size:18px; }
+    .modal h3 { font-size:10px; margin-bottom:5px; }
+    .row { margin-top:7px; }
+    .stat-line { padding:2px 0; font-size:10px; }
+    #history { max-height:56px; margin-top:6px; padding:5px 7px; font-size:10px; }
+    #island .island-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
+    .island-card { min-height:50px; padding:4px 5px; gap:5px; }
+    .island-card svg { width:34px; height:34px; }
+    .island-card .ic-name { font-size:11px; }
+    .island-card .ic-bonus { font-size:9px; }
+    #fps-ui .fps-hint { top:calc(var(--sT) + 38px); font-size:10px; }
   }
-  @media (max-height: 500px) {
-    #dock { padding-top:4px; padding-bottom:4px; }
-    .tab { padding:4px 8px; font-size:10px; }
-    .card { width:88px; padding:4px; }
-    .card svg { width:22px; height:22px; }
-    #log { bottom:118px; }
-    #goal { display:none; }
+  @media (max-width: 420px) {
+    #res-row { flex-wrap:wrap; }
+    .chip .lbl { font-size:8px; }
+    #title .modal { width:94vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #toast { transition:none; }
   }
 </style>
 <script src="three.min.js"></script>
 </head>
 <body>
 
-<div id="hud">
-  <div id="res-row">
-    <span class="brand">KODEKOTA</span>
-    <div class="chip"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="5" width="6" height="6" fill="#fff3b0"/></svg><span class="val" id="h-coins">0</span><span class="lbl">KOIN</span></div>
-    <div class="chip"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="3" fill="#48b7ff"/><rect x="2" y="7" width="8" height="3" fill="#6cc349"/><rect x="2" y="11" width="10" height="3" fill="#48b7ff"/></svg><span class="val" id="h-data">0</span><span class="lbl">DATA</span></div>
-    <div class="chip"><svg class="ico" viewBox="0 0 16 16"><rect x="5" y="2" width="6" height="6" fill="#f3ead6"/><rect x="3" y="8" width="10" height="6" fill="#6cc349"/></svg><span class="val" id="h-pop">0</span><span class="lbl">WARGA</span></div>
-    <div class="chip" id="chip-happy"><svg class="ico" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="9" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="5" y="10" width="6" height="1.5" fill="#1e1e1f"/></svg><span class="val" id="h-happy">0%</span><span class="lbl">SENANG</span></div>
-    <div class="chip" id="chip-energy"><svg class="ico" viewBox="0 0 16 16"><polygon points="9,1 3,9 7,9 6,15 13,6 9,6" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-energy">0/30</span><span class="lbl">ENERGI</span></div>
-    <div class="chip" id="chip-water"><svg class="ico" viewBox="0 0 16 16"><polygon points="8,1 13,9 8,15 3,9" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-water">0/30</span><span class="lbl">AIR</span></div>
+<header id="hud" aria-label="Status kota">
+  <div id="res-row" aria-live="off">
+    <span class="brand" aria-hidden="true">LEOTOWN</span>
+    <div class="chip good" title="Pulau yang dipilih"><span class="val" id="h-island">-</span><span class="lbl">PULAU</span></div>
+    <div class="chip" title="Koin untuk membangun"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="5" width="6" height="6" fill="#fff3b0"/></svg><span class="val" id="h-coins">0</span><span class="lbl">KOIN</span></div>
+    <div class="chip" title="Data untuk upgrade"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="3" fill="#48b7ff"/><rect x="2" y="7" width="8" height="3" fill="#6cc349"/><rect x="2" y="11" width="10" height="3" fill="#48b7ff"/></svg><span class="val" id="h-data">0</span><span class="lbl">DATA</span></div>
+    <div class="chip"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="5" y="2" width="6" height="6" fill="#f3ead6"/><rect x="3" y="8" width="10" height="6" fill="#6cc349"/></svg><span class="val" id="h-pop">0</span><span class="lbl">WARGA</span></div>
+    <div class="chip" id="chip-happy"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="9" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="5" y="10" width="6" height="1.5" fill="#1e1e1f"/></svg><span class="val" id="h-happy">0%</span><span class="lbl">SENANG</span></div>
+    <div class="chip" id="chip-energy"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><polygon points="9,1 3,9 7,9 6,15 13,6 9,6" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-energy">0/30</span><span class="lbl">ENERGI</span></div>
+    <div class="chip" id="chip-water"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><polygon points="8,1 13,9 8,15 3,9" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-water">0/30</span><span class="lbl">AIR</span></div>
     <div class="chip good"><span class="val" id="h-level">LV 1</span></div>
   </div>
-  <div id="goal" class="ore-panel scan"><span class="tag">TARGET</span><span class="txt" id="goal-txt">—</span><span class="rw" id="goal-rw"></span></div>
-</div>
+  <div id="goal" class="ore-panel"><span class="tag">TARGET</span><span class="txt" id="goal-txt">-</span><span class="rw" id="goal-rw"></span></div>
+</header>
 
 <div id="side-btns">
-  <button class="ore-btn" id="btn-rot" title="Putar kamera">ROT</button>
-  <button class="ore-btn" id="btn-zin" title="Zoom in">+</button>
-  <button class="ore-btn" id="btn-zout" title="Zoom out">-</button>
-  <button class="ore-btn" id="btn-menu" title="Menu">MENU</button>
+  <button class="ore-btn" id="btn-rot" aria-label="Putar kamera 90 derajat" title="Putar kamera">ROT</button>
+  <button class="ore-btn" id="btn-zin" aria-label="Perbesar kamera" title="Perbesar">+</button>
+  <button class="ore-btn" id="btn-zout" aria-label="Perkecil kamera" title="Perkecil">-</button>
+  <button class="ore-btn" id="btn-walk" aria-label="Masuk mode jalan orang pertama" title="Jalan (FPS)">JALAN</button>
+  <button class="ore-btn" id="btn-menu" aria-label="Buka menu jeda" title="Menu">MENU</button>
 </div>
 
-<div id="log"></div>
-
-<div id="dock">
-  <div id="tabs"></div>
-  <div id="cards"></div>
+<div id="fps-ui" aria-hidden="true">
+  <div class="cross"></div>
+  <div class="fps-hint">WASD / joystick untuk jalan, geser layar untuk lihat sekeliling</div>
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <button class="ore-btn" id="btn-walk-exit" aria-label="Kembali ke mode bangun">KEMBALI KE BANGUN</button>
 </div>
 
-<div id="toast"></div>
+<nav id="dock" aria-label="Alat bangun">
+  <div id="tabs" role="tablist" aria-label="Kategori alat bangun"></div>
+  <div id="cards" role="tabpanel" aria-label="Pilihan alat"></div>
+</nav>
 
-<div id="inspect" class="overlay"><div class="modal ore-panel scan">
-  <h2 id="ins-name">—</h2>
-  <h3 id="ins-sub">—</h3>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="inspect" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ins-name"><div class="modal ore-panel">
+  <h2 id="ins-name">-</h2>
+  <h3 id="ins-sub">-</h3>
   <div id="ins-stats"></div>
   <div class="row">
     <button class="ore-btn primary" id="ins-upgrade">UPGRADE</button>
@@ -171,26 +245,41 @@
   </div>
 </div></div>
 
-<div id="title" class="overlay show"><div class="modal ore-panel scan">
-  <h1>KODEKOTA</h1>
-  <div class="sub">CITY BUILDER 3D · TEMA HACKER</div>
-  <p class="desc">Bangun kota, sambungkan jalan, pasok listrik dan air, lalu jalankan server data buat upgrade bangunan. Jaga warga tetap senang.</p>
-  <p class="hint">Tap tile buat bangun · geser buat keliling · cubit/scroll buat zoom<br>Keyboard: 1-8 pilih bangunan · Esc batal · Q/E putar · WASD geser · P jeda</p>
-  <div class="row" style="margin-top:14px">
-    <button class="ore-btn primary" id="btn-start">MULAI BARU</button>
+<div id="title" class="overlay show" role="dialog" aria-modal="true" aria-labelledby="title-h"><div class="modal ore-panel">
+  <h1 id="title-h">LEOTOWN</h1>
+  <div class="sub">BANGUN NEGARA DARI PULAU INDONESIA</div>
+  <p class="desc">Pilih satu pulau, tandai zona perumahan, komersial, dan industri, lalu sambungkan jalan, pipa air, dan kabel listrik. Kalau kota sudah hidup, jalan-jalan keliling negaramu dari sudut mata karakter 3D.</p>
+  <p class="hint">Mode bangun: tap tile untuk membangun, geser untuk keliling, cubit atau scroll untuk zoom.<br>Mode jalan: tombol JALAN, lalu WASD atau joystick dan geser layar untuk melihat.<br>Keyboard: 1-9 pilih alat, Esc batal, Q/E putar, P jeda.</p>
+  <div class="row" style="margin-top:12px">
+    <button class="ore-btn primary" id="btn-start">MULAI NEGARA BARU</button>
     <button class="ore-btn secondary" id="btn-continue" style="display:none">LANJUTKAN</button>
   </div>
 </div></div>
 
-<div id="menu" class="overlay"><div class="modal ore-panel scan">
-  <h2>JEDA</h2>
-  <h3>Kota kamu tersimpan otomatis.</h3>
+<div id="island" class="overlay" role="dialog" aria-modal="true" aria-labelledby="island-h"><div class="modal ore-panel">
+  <h2 id="island-h">PILIH PULAU</h2>
+  <h3>Negara LeoTown cuma ada di Indonesia. Tiap pulau punya bentuk dan bonus sendiri.</h3>
+  <div id="island-grid" class="island-grid"></div>
+  <div class="row back-row"><button class="ore-btn secondary" id="btn-island-back">KEMBALI</button></div>
+</div></div>
+
+<div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-h"><div class="modal ore-panel">
+  <h2 id="menu-h">JEDA</h2>
+  <h3>Kota tersimpan otomatis di perangkat ini.</h3>
   <div class="row" style="flex-direction:column">
     <button class="ore-btn primary" id="btn-resume">LANJUT MAIN</button>
     <button class="ore-btn" id="btn-sound">SUARA: ON</button>
-    <button class="ore-btn danger" id="btn-reset">RESET KOTA</button>
+    <button class="ore-btn danger" id="btn-reset">RESET NEGARA</button>
     <button class="ore-btn secondary" id="btn-title">KE JUDUL</button>
   </div>
+  <div class="set-label"><span>GRAFIK</span><span id="quality-label">SEDANG</span></div>
+  <div class="seg-row" id="quality-row" role="group" aria-label="Setelan grafik">
+    <button class="seg" data-q="rendah">RENDAH</button>
+    <button class="seg" data-q="sedang">SEDANG</button>
+    <button class="seg" data-q="tinggi">TINGGI</button>
+  </div>
+  <p class="set-note">Rendah: tanpa bayangan, hemat baterai. Tinggi: bayangan lebih tajam dan resolusi penuh.</p>
+  <div id="history" aria-label="Riwayat kejadian"></div>
 </div></div>
 
 <script>
@@ -199,6 +288,7 @@
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
+const damp = THREE.MathUtils.damp;
 
 // ---------------------------------------------------------------------------
 // Renderer and scene
@@ -222,9 +312,7 @@ scene.background = new THREE.Color(0x0b171d);
 scene.fog = new THREE.Fog(0x0b171d, 34, 72);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-
-const hemi = new THREE.HemisphereLight(0xbfe6ff, 0x1a2a24, 1.35);
-scene.add(hemi);
+scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x1a2a24, 1.35));
 const sun = new THREE.DirectionalLight(0xffe6bd, 2.2);
 sun.position.set(11, 20, 9);
 sun.castShadow = true;
@@ -235,152 +323,300 @@ scene.add(sun);
 scene.add(sun.target);
 
 // ---------------------------------------------------------------------------
-// City grid constants & definitions
+// Grid, zones, definitions
 // ---------------------------------------------------------------------------
 const GRID = 20, HALF = GRID / 2;
 const cells = new Array(GRID * GRID).fill(null);
 const idx = (gx, gz) => gz * GRID + gx;
 const inGrid = (gx, gz) => gx >= 0 && gz >= 0 && gx < GRID && gz < GRID;
 const cellWorld = (gx, gz) => new THREE.Vector3(gx - HALF + 0.5, 0, gz - HALF + 0.5);
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+const ZONE_TIERS = {
+  r: [
+    { type:'house', name:'Rumah Petak', cost:55, income:5, pop:5, dataRate:0, power:1, water:1, color:'#6cc349', yawTint:0, desc:'Tempat tinggal warga.' },
+    { type:'apartemen', name:'Blok Apartemen', cost:130, income:14, pop:15, dataRate:0, power:3, water:3, dataCost:12, desc:'Menampung lebih banyak warga.' },
+    { type:'menara', name:'Menara Hunian', cost:280, income:32, pop:36, dataRate:0, power:7, water:7, dataCost:30, desc:'Hunian padat untuk kota besar.' },
+  ],
+  c: [
+    { type:'kios', name:'Kios', cost:70, income:9, pop:0, dataRate:1, power:2, water:1, color:'#48b7ff', desc:'Tambahan koin dan data kecil.' },
+    { type:'ruko', name:'Ruko Digital', cost:150, income:24, pop:0, dataRate:2, power:4, water:2, dataCost:12, desc:'Toko dua lantai dengan data lebih besar.' },
+    { type:'mal', name:'Mal Siber', cost:320, income:55, pop:0, dataRate:4, power:8, water:4, dataCost:30, desc:'Pusat belanja dengan pemasukan besar.' },
+  ],
+  i: [
+    { type:'bengkel', name:'Bengkel', cost:80, income:8, pop:0, dataRate:2, power:3, water:2, color:'#ffc42b', desc:'Industri kecil penghasil data.' },
+    { type:'pabrik', name:'Pabrik', cost:170, income:22, pop:0, dataRate:5, power:6, water:4, dataCost:12, desc:'Produksi koin dan data lebih cepat.' },
+    { type:'fabrikasi', name:'Pusat Fabrikasi', cost:340, income:48, pop:0, dataRate:11, power:12, water:6, dataCost:30, desc:'Mesin raksasa penghasil data.' },
+  ],
+};
+const ZONE_KEYS = { r:'zone_r', c:'zone_c', i:'zone_i' };
+const ZONES = {
+  r: { id:'r', key:'zone_r', name:'Zona Perumahan', short:'Perumahan', cost:55, color:'#6cc349', colorHex:0x6cc349, growTicks:2, summary:'Rumah, apartemen, menara', letter:'R' },
+  c: { id:'c', key:'zone_c', name:'Zona Komersial', short:'Komersial', cost:70, color:'#48b7ff', colorHex:0x48b7ff, growTicks:2, summary:'Kios, ruko, mal', letter:'C' },
+  i: { id:'i', key:'zone_i', name:'Zona Industri', short:'Industri', cost:80, color:'#ffc42b', colorHex:0xffc42b, growTicks:2, summary:'Bengkel, pabrik, fabrikasi', letter:'I' },
+};
 
 const DEFS = {
-  road:   { name:'Jalan', cat:'jalan', cost:10, upgradeable:false, needsRoad:false, desc:'Penghubung bangunan.' },
-  house:  { name:'Rumah', cat:'rumah', cost:60, income:6, pop:4, power:1, water:1, needsRoad:true, desc:'Tempat tinggal warga.' },
-  shop:   { name:'Toko', cat:'ekonomi', cost:90, income:11, power:2, water:1, happy:1, needsRoad:true, desc:'Pemasukan rutin dan hiburan.' },
-  park:   { name:'Taman', cat:'rumah', cost:50, happyAura:7, needsRoad:false, desc:'Menambah kebahagiaan sekitar.' },
-  solar:  { name:'Panel Surya', cat:'utilitas', cost:100, energyCap:25, needsRoad:false, desc:'Menambah kapasitas energi +25.' },
-  water:  { name:'Menara Air', cat:'utilitas', cost:80, waterCap:30, needsRoad:false, desc:'Menambah kapasitas air +30.' },
-  office: { name:'Kantor', cat:'ekonomi', cost:140, income:18, power:3, water:1, needsRoad:true, unlockLevel:2, desc:'Pemasukan besar, butuh listrik.' },
-  server: { name:'Server Data', cat:'tech', cost:120, dataRate:2, power:4, water:1, needsRoad:true, unlockLevel:2, desc:'Menghasilkan DATA tiap siklus.' },
-  hall:   { name:'Balai Kota', cat:'hall', cost:0, income:5, pop:2, energyCap:30, waterCap:30, needsRoad:false, sellable:false, upgradeable:false, desc:'Pusat kotamu.' },
+  road:   { name:'Jalan', cat:'jaringan', cost:10, network:true, desc:'Penghubung bangunan. Bisa dipasangi pipa dan kabel.' },
+  pipe:   { name:'Pipa Air', cat:'jaringan', cost:6, network:true, node:'water', desc:'Mengalirkan air dari Menara Air. Bisa di jalan atau lahan kosong.' },
+  cable:  { name:'Kabel Listrik', cat:'jaringan', cost:6, network:true, node:'power', desc:'Mengalirkan listrik dari Panel Surya. Bisa di jalan atau lahan kosong.' },
+  solar:  { name:'Panel Surya', cat:'fasilitas', cost:100, energyCap:25, source:'power', upgradeable:true, height:0.5, desc:'Sumber listrik. Sambungkan kabel di sebelahnya.' },
+  watertower: { name:'Menara Air', cat:'fasilitas', cost:80, waterCap:30, source:'water', upgradeable:true, height:0.95, desc:'Sumber air. Sambungkan pipa di sebelahnya.' },
+  park:   { name:'Taman', cat:'fasilitas', cost:50, happyAura:7, upgradeable:true, height:0.85, desc:'Menaikkan kebahagiaan warga sekitar.' },
+  hall:   { name:'Balai Kota', cat:'hall', cost:0, income:5, pop:2, energyCap:30, waterCap:30, sellable:false, upgradeable:false, height:2.15, desc:'Pusat kota.' },
+  zone_r: { name:'Zona Perumahan', cat:'zona', zone:'r', cost:55, network:false, desc:'Lahan yang tumbuh jadi rumah, apartemen, lalu menara hunian.' },
+  zone_c: { name:'Zona Komersial', cat:'zona', zone:'c', cost:70, network:false, desc:'Lahan yang tumbuh jadi kios, ruko digital, lalu mal siber.' },
+  zone_i: { name:'Zona Industri', cat:'zona', zone:'i', cost:80, network:false, desc:'Lahan yang tumbuh jadi bengkel, pabrik, lalu pusat fabrikasi.' },
 };
-const BUILD_ORDER = ['road', 'house', 'shop', 'park', 'solar', 'water', 'office', 'server'];
-const UNLOCK_PRICES = { 1: 0, 2: 0, 3: 0 };
+for (const zId of ['r', 'c', 'i']) {
+  ZONE_TIERS[zId].forEach((t, i) => {
+    DEFS[t.type] = {
+      name:t.name, cat:'zona', zone:zId, tier:i + 1, cost:t.cost, income:t.income, pop:t.pop, dataRate:t.dataRate,
+      power:t.power, water:t.water, needsRoad:true, desc:t.desc, height:[0.82, 1.48, 2.12][i], warnY:[1.0, 1.68, 2.32][i],
+      dataCost:t.dataCost || 0, color:ZONES[zId].color,
+    };
+  });
+}
 
-const CATS = [
-  { id:'all', label:'SEMUA' }, { id:'jalan', label:'JALAN' }, { id:'rumah', label:'RUMAH' },
-  { id:'ekonomi', label:'EKONOMI' }, { id:'utilitas', label:'UTILITAS' }, { id:'tech', label:'TECH' },
+const TAB_DEFS = [
+  { id:'jaringan', label:'Jaringan', tools:['road', 'pipe', 'cable'] },
+  { id:'zona', label:'Zona', tools:['zone_r', 'zone_c', 'zone_i'] },
+  { id:'fasilitas', label:'Fasilitas', tools:['solar', 'watertower', 'park'] },
 ];
+const TOOL_ORDER = ['road', 'pipe', 'cable', 'zone_r', 'zone_c', 'zone_i', 'solar', 'watertower', 'park'];
+const TOOL_SUMMARY = {
+  road:'Penghubung', pipe:'Salurkan air', cable:'Salurkan listrik',
+  zone_r:'Rumah, apartemen, menara', zone_c:'Kios, ruko, mal', zone_i:'Bengkel, pabrik, fabrikasi',
+  solar:'Energi +25', watertower:'Air +30', park:'Bahagia +7',
+};
 
 const ICONS = {
-  road: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#2c313a"/><rect x="10" y="2" width="4" height="6" fill="#ffd166"/><rect x="10" y="11" width="4" height="6" fill="#ffd166"/><rect x="10" y="20" width="4" height="3" fill="#ffd166"/></svg>',
-  house: '<svg viewBox="0 0 24 24"><polygon points="12,3 22,11 2,11" fill="#c1121f"/><rect x="5" y="11" width="14" height="10" fill="#e9dcc2"/><rect x="10" y="14" width="4" height="7" fill="#6b4a2f"/><rect x="6.5" y="13" width="3" height="3" fill="#ffe08a"/></svg>',
-  shop: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" fill="#2a9d8f"/><rect x="2" y="6" width="20" height="4" fill="#f4f1de"/><rect x="4" y="6" width="4" height="4" fill="#e63946"/><rect x="12" y="6" width="4" height="4" fill="#e63946"/><rect x="6" y="13" width="4" height="4" fill="#ffe08a"/><rect x="14" y="13" width="4" height="7" fill="#17324a"/></svg>',
-  park: '<svg viewBox="0 0 24 24"><rect x="2" y="19" width="20" height="3" fill="#3f7a54"/><rect x="10.5" y="13" width="3" height="7" fill="#6b4a2f"/><polygon points="12,2 19,12 5,12" fill="#2f9e6e"/><polygon points="12,7 18,17 6,17" fill="#4fd18b"/></svg>',
-  solar: '<svg viewBox="0 0 24 24"><rect x="1" y="15" width="22" height="5" fill="#20262e"/><polygon points="4,6 20,6 22,13 2,13" fill="#1d5fa8"/><rect x="7" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="12" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="17" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="3" y="9" width="19" height="1.2" fill="#9ad1ff"/></svg>',
-  water: '<svg viewBox="0 0 24 24"><rect x="7" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="15" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="4" y="4" width="16" height="9" rx="2" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1.5"/><rect x="4" y="8" width="16" height="2.5" fill="#1d6fb8"/></svg>',
-  office: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" fill="#486581"/><rect x="7" y="5" width="10" height="2" fill="#ffe08a"/><rect x="7" y="9" width="10" height="2" fill="#ffe08a"/><rect x="7" y="13" width="10" height="2" fill="#ffe08a"/><rect x="7" y="17" width="10" height="2" fill="#ffe08a"/><rect x="11" y="0" width="2" height="3" fill="#c8ccd2"/></svg>',
-  server: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" fill="#20262e" stroke="#1e1e1f" stroke-width="1.5"/><rect x="7" y="5" width="10" height="1.5" fill="#48b7ff"/><rect x="7" y="8" width="10" height="1.5" fill="#6cc349"/><rect x="7" y="12" width="10" height="1.5" fill="#48b7ff"/><rect x="7" y="15" width="10" height="1.5" fill="#6cc349"/><rect x="7" y="18" width="4" height="1.5" fill="#ffc42b"/></svg>',
-  hall: '<svg viewBox="0 0 24 24"><polygon points="12,2 22,9 2,9" fill="#2a6f97"/><rect x="4" y="9" width="16" height="12" fill="#e9dcc2"/><rect x="7" y="12" width="3" height="6" fill="#ffd166"/><rect x="14" y="12" width="3" height="6" fill="#ffd166"/><rect x="11" y="0" width="2" height="5" fill="#c8ccd2"/></svg>',
+  road: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#2c313a"/><rect x="10" y="2" width="4" height="6" fill="#ffd166"/><rect x="10" y="11" width="4" height="6" fill="#ffd166"/><rect x="10" y="20" width="4" height="3" fill="#ffd166"/></svg>',
+  pipe: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#14242a"/><rect x="2" y="9" width="20" height="6" fill="#2b8fd6"/><rect x="5" y="7" width="3" height="10" fill="#9ad1ff"/><rect x="16" y="7" width="3" height="10" fill="#9ad1ff"/><rect x="2" y="10.5" width="20" height="1.5" fill="#6ec6ff"/></svg>',
+  cable: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#14242a"/><rect x="2" y="11" width="20" height="2.5" fill="#ffd166"/><rect x="2" y="8" width="20" height="1.5" fill="#ca3636"/><rect x="10" y="6" width="4" height="10" fill="#313233"/><rect x="11" y="18" width="2" height="4" fill="#9aa3ad"/></svg>',
+  solar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="15" width="22" height="5" fill="#20262e"/><polygon points="4,6 20,6 22,13 2,13" fill="#1d5fa8"/><rect x="7" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="12" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="17" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="3" y="9" width="19" height="1.2" fill="#9ad1ff"/></svg>',
+  watertower: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="15" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="4" y="4" width="16" height="9" rx="2" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1.5"/><rect x="4" y="8" width="16" height="2.5" fill="#1d6fb8"/></svg>',
+  park: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="19" width="20" height="3" fill="#3f7a54"/><rect x="10.5" y="13" width="3" height="7" fill="#6b4a2f"/><polygon points="12,2 19,12 5,12" fill="#2f9e6e"/><polygon points="12,7 18,17 6,17" fill="#4fd18b"/></svg>',
 };
 
 // ---------------------------------------------------------------------------
-// Materials & ground
+// Materials & helpers
 // ---------------------------------------------------------------------------
 const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...extra });
 const M = {
-  road: std(0x2c313a, { roughness: 0.95 }), line: new THREE.MeshBasicMaterial({ color: 0xffd166 }),
-  curb: std(0x4b505a),
-  grass: std(0x3f7a54), grassDark: std(0x2c5d43),
-  trunk: std(0x6b4a2f), leaf: std(0x2f9e6e), leaf2: std(0x4fd18b), leaf3: std(0x1f7a56),
-  win: new THREE.MeshStandardMaterial({ color: 0xffe7a3, emissive: 0xffd27a, emissiveIntensity: 1.3, roughness: 0.4 }),
-  winBlue: new THREE.MeshStandardMaterial({ color: 0x9bd7ff, emissive: 0x48b7ff, emissiveIntensity: 1.1, roughness: 0.4 }),
-  cyan: new THREE.MeshStandardMaterial({ color: 0x6cf2ff, emissive: 0x35d6ff, emissiveIntensity: 1.6, roughness: 0.3 }),
-  cyanDim: new THREE.MeshStandardMaterial({ color: 0x2e93a8, emissive: 0x2aa6bd, emissiveIntensity: 0.9, roughness: 0.5 }),
+  road: std(0x2c313a, { roughness: 0.95 }), line: new THREE.MeshBasicMaterial({ color: 0xffd166 }), curb: std(0x4b505a),
+  grass: std(0x3f7a54), trunk: std(0x6b4a2f), leaf: std(0x2f9e6e), leaf2: std(0x4fd18b),
+  win: new THREE.MeshStandardMaterial({ color: 0xffe7a3, emissive: 0xffd27a, emissiveIntensity: 1.25, roughness: 0.4 }),
+  winBlue: new THREE.MeshStandardMaterial({ color: 0x9bd7ff, emissive: 0x48b7ff, emissiveIntensity: 1.05, roughness: 0.4 }),
+  cyan: new THREE.MeshStandardMaterial({ color: 0x6cf2ff, emissive: 0x35d6ff, emissiveIntensity: 1.5, roughness: 0.3 }),
+  cyanDim: new THREE.MeshStandardMaterial({ color: 0x2e93a8, emissive: 0x2aa6bd, emissiveIntensity: 0.85, roughness: 0.5 }),
+  lime: new THREE.MeshStandardMaterial({ color: 0xa0e081, emissive: 0x6cc349, emissiveIntensity: 1.0, roughness: 0.4 }),
   neonPink: new THREE.MeshStandardMaterial({ color: 0xff7ad9, emissive: 0xff4fc8, emissiveIntensity: 1.3, roughness: 0.4 }),
-  door: std(0x5a3d26), pond: std(0x2b8fd6, { roughness: 0.25, metalness: 0.1 }),
+  orange: std(0xf77f00), door: std(0x5a3d26), pond: std(0x2b8fd6, { roughness: 0.25, metalness: 0.1 }),
   slab: std(0x1b2a2e), panel: std(0x1d5fa8, { roughness: 0.35, metalness: 0.3, emissive: 0x08223f, emissiveIntensity: 0.4 }),
-  metal: std(0x9aa3ad, { roughness: 0.5, metalness: 0.5 }), dark: std(0x20262e, { roughness: 0.65 }),
+  metal: std(0x9aa3ad, { roughness: 0.5, metalness: 0.45 }), dark: std(0x20262e, { roughness: 0.65 }),
   red: std(0xc1121f), cream: std(0xe9dcc2), teal: std(0x2a9d8f), blue: std(0x2a6f97), slate: std(0x486581),
   yellow: std(0xffc42b, { roughness: 0.6 }), white: std(0xf4f1de), roofDark: std(0x30363d),
+  brick: std(0xb5651d), rust: std(0x8a4b24), tan: std(0xd9b38c), glass: std(0x21506e, { roughness: 0.25, metalness: 0.25 }),
+  pipeBlue: std(0x2b8fd6, { roughness: 0.45, metalness: 0.2 }), pipeHi: std(0x9ad1ff, { roughness: 0.4 }),
+  wireYellow: std(0xffd166, { roughness: 0.5 }), wireRed: std(0xca3636, { roughness: 0.6 }),
 };
 
-// ground texture: dark urban tiles with subtle cyan grid
-(function buildGround() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  const px = 512 / GRID;
-  for (let z = 0; z < GRID; z++) {
-    for (let x = 0; x < GRID; x++) {
-      const n = ((x * 7 + z * 13) % 5) * 4;
-      g.fillStyle = `rgb(${25 + n}, ${50 + n}, ${46 + n})`;
-      g.fillRect(x * px, z * px, px, px);
-    }
-  }
-  g.strokeStyle = 'rgba(108, 227, 195, 0.20)';
-  g.lineWidth = 1.5;
-  for (let i = 0; i <= GRID; i++) {
-    g.beginPath(); g.moveTo(i * px, 0); g.lineTo(i * px, 512); g.stroke();
-    g.beginPath(); g.moveTo(0, i * px); g.lineTo(512, i * px); g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = THREE.NearestFilter;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const base = new THREE.Mesh(new THREE.BoxGeometry(GRID + 4, 0.7, GRID + 4), M.slab);
-  base.position.y = -0.36;
-  base.receiveShadow = true;
-  scene.add(base);
-
-  const rimMat = new THREE.MeshBasicMaterial({ color: 0x2e93a8 });
-  for (const [w, d, x, z] of [[GRID + 4.1, 0.16, 0, -(GRID + 4) / 2], [GRID + 4.1, 0.16, 0, (GRID + 4) / 2], [0.16, GRID + 4.1, -(GRID + 4) / 2, 0], [0.16, GRID + 4.1, (GRID + 4) / 2, 0]]) {
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), rimMat);
-    rim.position.set(x, -0.01, z);
-    scene.add(rim);
-  }
-})();
-
-// data motes floating above the city
-const motes = (function () {
-  const count = 130;
-  const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 12;
-    pos[i * 3] = Math.cos(a) * r;
-    pos[i * 3 + 1] = 1.5 + Math.random() * 9;
-    pos[i * 3 + 2] = Math.sin(a) * r;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x5ff2ff, size: 0.09, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(pts);
-  return pts;
-})();
-
-// ---------------------------------------------------------------------------
-// Building mesh builders
-// ---------------------------------------------------------------------------
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
 const coneGeo = new THREE.ConeGeometry(1, 1, 4);
+let animated = [];
 
 function addBox(g, w, h, d, mat, x, y, z, cast = true) {
   const m = new THREE.Mesh(unitBox, mat);
-  m.scale.set(w, h, d);
-  m.position.set(x, y, z);
-  m.castShadow = cast;
-  m.receiveShadow = true;
-  g.add(m);
-  return m;
+  m.scale.set(w, h, d); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m;
 }
 function addCyl(g, r, h, mat, x, y, z, geo = cylGeo, cast = true) {
   const m = new THREE.Mesh(geo, mat);
-  m.scale.set(r, h, r);
-  m.position.set(x, y, z);
-  m.castShadow = cast;
-  m.receiveShadow = true;
-  g.add(m);
-  return m;
+  m.scale.set(r, h, r); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m;
+}
+function addAnim(g, obj, kind, extra = {}) { animated.push({ obj, kind, owner: g, ...extra }); return obj; }
+function addPitchedRoof(g, w, h, d, mat, x, y, z) {
+  const roof = addCyl(g, Math.max(w, d) * 0.72, h, mat, x, y, z, coneGeo);
+  roof.rotation.y = Math.PI / 4;
+  if (w / d > 1.05) roof.scale.z = d / (Math.max(w, d) * 0.72 * 1.42) * Math.max(w, d) / w * 1.0;
+  return roof;
+}
+function addTree(g, x, z, scale, mat) {
+  addCyl(g, 0.05 * scale, 0.26 * scale, M.trunk, x, 0.13 * scale + 0.05, z);
+  const c = addCyl(g, 0.2 * scale, 0.38 * scale, mat || M.leaf, x, 0.42 * scale + 0.05, z, coneGeo);
+  c.rotation.y = Math.PI / 4;
 }
 
-const animated = []; // { obj, kind }
+// ---------------------------------------------------------------------------
+// Indonesia islands: selectable country maps
+// ---------------------------------------------------------------------------
+const ISLANDS = {
+  sumatera: { name:'Sumatera', short:'SUMATERA', bonus:'Hasil bumi: pemasukan +8%', anchor:[10, 10], incomeMul:1.08, land:'#4b8a58' },
+  jawa: { name:'Jawa', short:'JAWA', bonus:'Zona tumbuh 1 siklus lebih cepat', anchor:[10, 10], growMinus:1, land:'#4f8f55' },
+  kalimantan: { name:'Kalimantan', short:'KALIMANTAN', bonus:'Cadangan air +10', anchor:[10, 10], waterCapBonus:10, land:'#3f7f52' },
+  sulawesi: { name:'Sulawesi', short:'SULAWESI', bonus:'Warga lebih senang +6', anchor:[10, 10], happyBonus:6, land:'#4a8757' },
+  papua: { name:'Papua', short:'PAPUA', bonus:'Produksi data +10%', anchor:[10, 10], dataMul:1.10, land:'#3d7d4d' },
+  bali: { name:'Bali & Nusa Tenggara', short:'BALI-NT', bonus:'Pemasukan +5%, warga senang +3', anchor:[6, 10], incomeMul:1.05, happyBonus:3, land:'#559158' },
+  maluku: { name:'Maluku', short:'MALUKU', bonus:'Upgrade data -20%', anchor:[10, 10], upgradeDataMul:0.8, land:'#468257' },
+};
+const islandMasks = {};
+function landAt(mask, x, z) { return inGrid(x, z) && mask[idx(x, z)]; }
+function maskEllipse(mask, cx, cz, rx, rz) {
+  for (let z = Math.floor(cz - rz - 1); z <= cz + rz + 1; z++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+    if (!inGrid(x, z)) continue;
+    const dx = (x - cx) / rx, dz = (z - cz) / rz;
+    if (dx * dx + dz * dz <= 1) mask[idx(x, z)] = true;
+  }
+}
+function maskCapsule(mask, x1, z1, x2, z2, r) {
+  const vx = x2 - x1, vz = z2 - z1, len2 = vx * vx + vz * vz || 1;
+  for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) {
+    let t = ((x - x1) * vx + (z - z1) * vz) / len2;
+    t = clamp(t, 0, 1);
+    const px = x1 + vx * t, pz = z1 + vz * t;
+    if (Math.hypot(x - px, z - pz) <= r) mask[idx(x, z)] = true;
+  }
+}
+function maskCore(mask, cx, cz, r = 2) {
+  for (let z = cz - r; z <= cz + r; z++) for (let x = cx - r; x <= cx + r; x++) if (inGrid(x, z)) mask[idx(x, z)] = true;
+}
+function buildIslandMask(id) {
+  if (islandMasks[id]) return islandMasks[id];
+  const m = new Array(GRID * GRID).fill(false);
+  const def = ISLANDS[id];
+  if (id === 'sumatera') {
+    maskCapsule(m, 4, 4, 15, 16, 3.0);
+    maskEllipse(m, 7, 7, 3.4, 2.6);
+    maskEllipse(m, 12, 14, 2.4, 2.2);
+  } else if (id === 'jawa') {
+    maskCapsule(m, 3, 10, 16, 10, 2.4);
+    maskEllipse(m, 6, 9, 2.2, 1.8);
+    maskEllipse(m, 14, 9, 2.0, 1.6);
+    maskEllipse(m, 13, 8, 1.7, 1.0);
+  } else if (id === 'kalimantan') {
+    maskEllipse(m, 10, 10, 6.0, 5.2);
+    maskEllipse(m, 8, 6, 3.0, 2.0);
+    maskEllipse(m, 13, 13, 2.6, 2.0);
+  } else if (id === 'sulawesi') {
+    maskCapsule(m, 10, 10, 6, 5, 1.5);
+    maskCapsule(m, 10, 10, 14, 6, 1.4);
+    maskCapsule(m, 10, 10, 8, 15, 1.5);
+    maskCapsule(m, 10, 10, 15, 14, 1.3);
+    maskEllipse(m, 10, 10, 2.8, 2.8);
+  } else if (id === 'papua') {
+    maskEllipse(m, 12, 10, 5.0, 4.1);
+    maskCapsule(m, 4, 9, 9, 10, 2.3);
+    maskEllipse(m, 16, 12, 2.2, 1.8);
+    maskEllipse(m, 10, 8, 3.4, 2.4);
+  } else if (id === 'bali') {
+    maskCapsule(m, 4, 10, 8, 10, 2.1);
+    maskCapsule(m, 9, 10, 12, 10, 1.7);
+    maskCapsule(m, 13, 9, 16, 10, 1.6);
+  } else if (id === 'maluku') {
+    maskEllipse(m, 5, 6, 2.3, 2.0);
+    maskEllipse(m, 14, 7, 2.2, 1.8);
+    maskEllipse(m, 10, 10, 2.8, 2.5);
+    maskEllipse(m, 5, 14, 2.0, 1.8);
+    maskEllipse(m, 14, 14, 2.1, 2.0);
+  }
+  maskCore(m, def.anchor[0], def.anchor[1], 2);
+  islandMasks[id] = m;
+  return m;
+}
+const islandPreviewSvg = id => {
+  const m = buildIslandMask(id);
+  let rects = '';
+  for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) if (m[idx(x, z)]) rects += `<rect x="${x}" y="${z}" width="1" height="1"/>`;
+  return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="#1b6f9c"/><g fill="#7fd08e">${rects}</g></svg>`;
+};
 
-function buildMesh(type, level = 1) {
+// Ocean + terrain mesh, rebuilt when a different island is chosen
+let currentIslandId = 'jawa';
+let currentIsland = ISLANDS.jawa;
+let land = buildIslandMask('jawa');
+let landMesh = null;
+const waterTex = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b6f9c'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(160, 220, 255, 0.16)'; g.lineWidth = 2;
+  for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(10 + i * 22, 16 + ((i * 37) % 96), 10, 0, Math.PI); g.stroke(); }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+})();
+const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2a84b4, roughness: 0.4, metalness: 0.05 }));
+waterPlane.rotation.x = -Math.PI / 2;
+waterPlane.position.y = -0.23;
+waterPlane.receiveShadow = true;
+scene.add(waterPlane);
+
+const terrainBoxGeo = new THREE.BoxGeometry(1, 0.24, 1);
+const terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+function isLand(x, z) { return inGrid(x, z) && land[idx(x, z)]; }
+function rebuildLandMesh() {
+  if (landMesh) { scene.remove(landMesh); landMesh.dispose(); }
+  const tiles = [];
+  for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) {
+    if (!land[idx(x, z)]) continue;
+    let edge = false;
+    for (const [dx, dz] of DIRS) if (!isLand(x + dx, z + dz)) { edge = true; break; }
+    tiles.push({ x, z, edge });
+  }
+  landMesh = new THREE.InstancedMesh(terrainBoxGeo, terrainMat, tiles.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(0.98, 1, 0.98);
+  const col = new THREE.Color();
+  const baseCol = new THREE.Color(currentIsland.land || '#4b8a58');
+  tiles.forEach((t, i) => {
+    p.set(t.x - HALF + 0.5, -0.12, t.z - HALF + 0.5);
+    m.compose(p, q, s);
+    landMesh.setMatrixAt(i, m);
+    if (t.edge) col.set('#d8c58c');
+    else col.copy(baseCol).offsetHSL(0, 0, ((t.x * 7 + t.z * 13) % 5) * 0.014 - 0.028);
+    landMesh.setColorAt(i, col);
+  });
+  landMesh.instanceMatrix.needsUpdate = true;
+  if (landMesh.instanceColor) landMesh.instanceColor.needsUpdate = true;
+  landMesh.receiveShadow = true;
+  scene.add(landMesh);
+}
+function setIsland(id) {
+  currentIslandId = ISLANDS[id] ? id : 'jawa';
+  currentIsland = ISLANDS[currentIslandId];
+  land = buildIslandMask(currentIslandId);
+  rebuildLandMesh();
+}
+const motes = (() => {
+  const count = 120, pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 12;
+    pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = 1.5 + Math.random() * 9; pos[i * 3 + 2] = Math.sin(a) * r;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x5ff2ff, size: 0.08, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts); return pts;
+})();
+
+// ---------------------------------------------------------------------------
+// Building mesh builders (front facade faces +Z)
+// ---------------------------------------------------------------------------
+function addRoadOverlays(g) {
+  const pipe = new THREE.Group(), cable = new THREE.Group();
+  const p1 = addCyl(pipe, 0.075, 0.86, M.pipeBlue, -0.3, 0.1, 0, cylGeo, false); p1.rotation.x = Math.PI / 2;
+  const p2 = addCyl(pipe, 0.1, 0.08, M.pipeHi, -0.3, 0.1, 0.25, cylGeo, false); p2.rotation.x = Math.PI / 2;
+  const p3 = addCyl(pipe, 0.1, 0.08, M.pipeHi, -0.3, 0.1, -0.25, cylGeo, false); p3.rotation.x = Math.PI / 2;
+  const c1 = addBox(cable, 0.07, 0.035, 0.86, M.wireYellow, 0.3, 0.095, 0, false);
+  addBox(cable, 0.09, 0.03, 0.86, M.wireRed, 0.2, 0.09, 0, false);
+  addBox(cable, 0.14, 0.12, 0.14, M.dark, 0.3, 0.11, 0, false);
+  g.add(pipe, cable);
+  pipe.visible = false; cable.visible = false;
+  g.userData.pipeMesh = pipe; g.userData.cableMesh = cable;
+}
+
+function buildMesh(type) {
   const g = new THREE.Group();
   if (type === 'road') {
     addBox(g, 0.99, 0.06, 0.99, M.road, 0, 0.03, 0, false);
@@ -388,38 +624,122 @@ function buildMesh(type, level = 1) {
     addBox(g, 0.36, 0.012, 0.11, M.line, 0, 0.067, -0.24, false);
     addBox(g, 0.04, 0.012, 0.98, M.curb, 0.46, 0.067, 0, false);
     addBox(g, 0.04, 0.012, 0.98, M.curb, -0.46, 0.067, 0, false);
+    addRoadOverlays(g);
+  } else if (type === 'pipe') {
+    addBox(g, 0.9, 0.04, 0.2, M.pipeBlue, 0, 0.09, 0, false);
+    addBox(g, 0.2, 0.04, 0.9, M.pipeBlue, 0, 0.09, 0, false);
+    addCyl(g, 0.11, 0.24, M.pipeHi, 0, 0.13, 0);
+    for (const p of [[-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]]) addBox(g, 0.12, 0.09, 0.12, M.pipeHi, p[0], 0.13, p[1], false);
+  } else if (type === 'cable') {
+    addBox(g, 0.9, 0.035, 0.07, M.wireYellow, 0, 0.085, 0.12, false);
+    addBox(g, 0.9, 0.035, 0.07, M.wireYellow, 0, 0.085, -0.12, false);
+    addBox(g, 0.07, 0.035, 0.9, M.wireRed, 0.12, 0.09, 0, false);
+    addBox(g, 0.07, 0.035, 0.9, M.wireRed, -0.12, 0.09, 0, false);
+    addBox(g, 0.24, 0.18, 0.24, M.dark, 0, 0.12, 0);
+    addBox(g, 0.12, 0.03, 0.12, M.wireYellow, 0, 0.22, 0, false);
+  } else if (type === 'zone') {
+    // marker mesh is built separately in buildZonePlot
   } else if (type === 'house') {
-    const walls = [M.cream, std(0xd9b38c), std(0xc9a27e), std(0xe2d3b8)];
-    const roofCols = [M.red, std(0x2a6f97), std(0x6b4f3a), std(0x2a9d8f)];
-    const seed = (Math.floor(level * 17) + Math.round(g.id)) % 4;
-    const wall = walls[Math.abs(seed) % walls.length], roofM = roofCols[Math.abs(seed + 1) % roofCols.length];
-    addBox(g, 0.68, 0.46, 0.6, wall, 0, 0.23, 0);
-    const roof = addCyl(g, 0.5, 0.34, roofM, 0, 0.61, 0, coneGeo);
-    roof.rotation.y = Math.PI / 4; roof.scale.z = 0.88;
-    addBox(g, 0.13, 0.13, 0.02, M.win, -0.17, 0.27, 0.305, false);
-    addBox(g, 0.13, 0.13, 0.02, M.win, 0.17, 0.27, 0.305, false);
-    addBox(g, 0.12, 0.24, 0.02, M.door, 0, 0.12, 0.306, false);
-    addBox(g, 0.14, 0.12, 0.02, M.winBlue, 0, 0.28, -0.305, false);
-    addBox(g, 0.1, 0.26, 0.1, M.roofDark, 0.16, 0.72, -0.12);
-  } else if (type === 'shop') {
-    addBox(g, 0.74, 0.5, 0.68, M.teal, 0, 0.25, 0);
-    addBox(g, 0.82, 0.1, 0.76, M.roofDark, 0, 0.55, 0);
-    for (let i = 0; i < 4; i++) addBox(g, 0.17, 0.1, 0.03, i % 2 ? M.white : M.red, -0.27 + i * 0.18, 0.4, 0.355, false);
-    addBox(g, 0.44, 0.11, 0.03, M.yellow, 0, 0.68, 0.02, false);
-    addBox(g, 0.24, 0.26, 0.02, M.win, -0.17, 0.21, 0.345, false);
-    addBox(g, 0.16, 0.32, 0.02, M.winBlue, 0.2, 0.18, 0.345, false);
-  } else if (type === 'park') {
-    addBox(g, 0.88, 0.07, 0.88, M.grass, 0, 0.035, 0, false);
-    addBox(g, 0.26, 0.02, 0.26, M.pond, 0.22, 0.08, 0.2, false);
-    const trees = [[-0.2, -0.18, 0.9], [0.2, -0.2, 0.7], [-0.16, 0.22, 0.62]];
-    for (let i = 0; i < trees.length; i++) {
-      const [x, z, s] = trees[i];
-      addCyl(g, 0.055, 0.28 * s, M.trunk, x, 0.14 * s + 0.05, z);
-      const c = addCyl(g, 0.22 * s, 0.42 * s, i === 1 ? M.leaf2 : M.leaf, x, 0.44 * s + 0.05, z, coneGeo);
-      c.rotation.y = Math.PI / 4;
+    addBox(g, 0.66, 0.44, 0.56, M.tan, 0, 0.22, 0);
+    addPitchedRoof(g, 0.68, 0.3, 0.58, M.red, 0, 0.59, 0);
+    addBox(g, 0.12, 0.12, 0.02, M.win, -0.17, 0.26, 0.285, false);
+    addBox(g, 0.12, 0.12, 0.02, M.win, 0.17, 0.26, 0.285, false);
+    addBox(g, 0.12, 0.22, 0.02, M.door, 0, 0.11, 0.286, false);
+    addBox(g, 0.13, 0.11, 0.02, M.winBlue, 0, 0.27, -0.286, false);
+    addBox(g, 0.09, 0.24, 0.09, M.roofDark, 0.16, 0.7, -0.1);
+  } else if (type === 'apartemen') {
+    addBox(g, 0.72, 1.22, 0.68, std(0x5a7d99), 0, 0.61, 0);
+    addBox(g, 0.78, 0.07, 0.74, M.roofDark, 0, 1.255, 0);
+    for (let f = 0; f < 4; f++) {
+      const y = 0.24 + f * 0.27;
+      addBox(g, 0.56, 0.1, 0.02, f % 2 ? M.win : M.winBlue, 0, y, 0.345, false);
+      addBox(g, 0.56, 0.1, 0.02, M.winBlue, 0, y, -0.345, false);
+      addBox(g, 0.02, 0.1, 0.54, M.win, 0.365, y, 0, false);
+      addBox(g, 0.02, 0.1, 0.54, M.win, -0.365, y, 0, false);
+      addBox(g, 0.5, 0.025, 0.06, M.metal, 0, y - 0.075, 0.37, false);
     }
-    addBox(g, 0.3, 0.04, 0.1, M.door, 0, 0.22, -0.34);
-    addBox(g, 0.1, 0.16, 0.04, M.door, 0, 0.13, -0.34);
+    addBox(g, 0.14, 0.26, 0.02, M.door, 0, 0.13, 0.347, false);
+    addBox(g, 0.18, 0.16, 0.18, M.cream, -0.16, 1.38, -0.12);
+    addBox(g, 0.16, 0.1, 0.16, M.cyanDim, 0.18, 1.34, 0.12);
+    addBox(g, 0.1, 0.08, 0.02, M.win, 0, 1.31, 0.37, false);
+  } else if (type === 'menara') {
+    addBox(g, 0.74, 1.86, 0.72, M.glass, 0, 0.93, 0);
+    addBox(g, 0.82, 0.09, 0.8, M.roofDark, 0, 1.9, 0);
+    for (let f = 0; f < 6; f++) {
+      const y = 0.25 + f * 0.27;
+      addBox(g, 0.62, 0.075, 0.02, f % 3 === 1 ? M.lime : M.winBlue, 0, y, 0.365, false);
+      addBox(g, 0.62, 0.075, 0.02, M.winBlue, 0, y, -0.365, false);
+      addBox(g, 0.02, 0.075, 0.6, M.win, 0.375, y, 0, false);
+      addBox(g, 0.02, 0.075, 0.6, M.win, -0.375, y, 0, false);
+    }
+    for (const x of [-0.36, 0.36]) addBox(g, 0.06, 1.86, 0.08, M.white, x, 0.93, 0.36);
+    addBox(g, 0.2, 0.28, 0.02, M.door, 0, 0.14, 0.367, false);
+    addBox(g, 0.3, 0.14, 0.3, M.slate, 0, 2.02, 0);
+    addCyl(g, 0.02, 0.5, M.metal, 0, 2.32, 0);
+    addAnim(g, addCyl(g, 0.08, 0.14, M.lime, 0, 2.58, 0), 'pulse', { phase: 0 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.02, 6, 18), M.cyan);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 2.12; g.add(ring); addAnim(g, ring, 'spin', { speed: 0.8 });
+  } else if (type === 'kios') {
+    addBox(g, 0.66, 0.4, 0.56, M.teal, 0, 0.2, 0);
+    addBox(g, 0.74, 0.07, 0.64, M.roofDark, 0, 0.45, 0);
+    for (let i = 0; i < 4; i++) addBox(g, 0.16, 0.1, 0.03, i % 2 ? M.white : M.red, -0.24 + i * 0.16, 0.34, 0.295, false);
+    addBox(g, 0.4, 0.1, 0.03, M.yellow, 0, 0.57, 0, false);
+    addBox(g, 0.24, 0.2, 0.02, M.win, -0.14, 0.19, 0.286, false);
+    addBox(g, 0.14, 0.26, 0.02, M.winBlue, 0.2, 0.15, 0.286, false);
+  } else if (type === 'ruko') {
+    addBox(g, 0.74, 0.95, 0.68, M.orange, 0, 0.475, 0);
+    addBox(g, 0.8, 0.07, 0.74, M.cream, 0, 0.98, 0);
+    addBox(g, 0.58, 0.2, 0.02, M.glass, 0, 0.3, 0.35, false);
+    for (let i = 0; i < 3; i++) addBox(g, 0.2, 0.1, 0.03, i % 2 ? M.white : M.red, -0.2 + i * 0.2, 0.55, 0.36, false);
+    addBox(g, 0.46, 0.1, 0.03, M.neonPink, 0, 0.68, 0.36, false);
+    for (let i = 0; i < 2; i++) addBox(g, 0.16, 0.16, 0.02, M.win, -0.2 + i * 0.4, 0.84, 0.345, false);
+    addBox(g, 0.6, 0.02, 0.06, M.metal, 0, 0.74, 0.37, false);
+    addBox(g, 0.16, 0.1, 0.16, M.metal, -0.16, 1.08, -0.1);
+  } else if (type === 'mal') {
+    addBox(g, 0.86, 0.86, 0.8, std(0x31527a), 0, 0.43, 0);
+    addBox(g, 0.74, 0.38, 0.66, std(0x3e6b9e), 0, 1.05, -0.02);
+    addBox(g, 0.9, 0.08, 0.84, M.roofDark, 0, 1.28, 0);
+    for (let f = 0; f < 3; f++) addBox(g, 0.7, 0.1, 0.02, f === 1 ? M.neonPink : M.winBlue, 0, 0.22 + f * 0.25, 0.405, false);
+    addBox(g, 0.36, 0.22, 0.03, M.neonPink, 0, 1.06, 0.315, false);
+    addBox(g, 0.44, 0.16, 0.02, M.door, 0, 0.11, 0.41, false);
+    addBox(g, 0.18, 0.16, 0.2, M.metal, -0.2, 1.42, -0.1);
+    addBox(g, 0.14, 0.12, 0.16, M.cyanDim, 0.2, 1.38, 0.14);
+    addBox(g, 0.06, 0.42, 0.06, M.white, 0.28, 0.62, 0.42, false);
+  } else if (type === 'bengkel') {
+    addBox(g, 0.78, 0.54, 0.7, M.metal, 0, 0.27, 0);
+    addBox(g, 0.84, 0.07, 0.76, M.roofDark, 0, 0.58, 0);
+    addBox(g, 0.44, 0.34, 0.02, M.dark, -0.1, 0.19, 0.355, false);
+    for (let i = 0; i < 4; i++) addBox(g, 0.42, 0.025, 0.025, M.metal, -0.1, 0.06 + i * 0.08, 0.37, false);
+    addBox(g, 0.2, 0.14, 0.02, M.yellow, 0.23, 0.36, 0.356, false);
+    addBox(g, 0.11, 0.24, 0.02, M.win, 0.24, 0.16, 0.356, false);
+    addCyl(g, 0.12, 0.1, M.dark, 0.22, 0.68, -0.2);
+    addCyl(g, 0.02, 0.34, M.metal, 0.3, 0.76, -0.24);
+    addAnim(g, addCyl(g, 0.035, 0.05, M.red, 0.3, 0.95, -0.24), 'blink', { phase: 0 });
+  } else if (type === 'pabrik') {
+    addBox(g, 0.82, 0.92, 0.74, M.brick, 0, 0.46, 0);
+    for (let i = 0; i < 3; i++) {
+      const r = addBox(g, 0.24, 0.1, 0.78, M.rust, -0.26 + i * 0.26, 0.99, 0);
+      r.rotation.x = 0.32;
+    }
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) addBox(g, 0.15, 0.16, 0.02, M.win, -0.24 + i * 0.24, 0.3 + f * 0.34, 0.375, false);
+    addBox(g, 0.26, 0.28, 0.02, M.dark, 0.2, 0.16, 0.378, false);
+    addCyl(g, 0.1, 0.56, M.metal, -0.26, 1.18, -0.18);
+    addCyl(g, 0.115, 0.07, M.white, -0.26, 1.36, -0.18);
+    addCyl(g, 0.115, 0.07, M.red, -0.26, 1.3, -0.18);
+  } else if (type === 'fabrikasi') {
+    addBox(g, 0.84, 1.05, 0.78, M.slate, 0, 0.525, 0);
+    addBox(g, 0.68, 0.54, 0.62, std(0x2b3f54), 0, 1.32, -0.02);
+    addBox(g, 0.9, 0.08, 0.84, M.roofDark, 0, 1.62, 0);
+    for (let f = 0; f < 4; f++) addBox(g, 0.66, 0.075, 0.02, f % 2 ? M.lime : M.cyan, 0, 0.24 + f * 0.22, 0.395, false);
+    addBox(g, 0.38, 0.2, 0.03, M.cyan, 0, 1.32, 0.295, false);
+    addBox(g, 0.18, 0.34, 0.02, M.door, 0, 0.17, 0.396, false);
+    addAnim(g, addBox(g, 0.46, 0.09, 0.02, M.lime, 0, 1.52, 0.31, false), 'pulse', { phase: 0 });
+    addCyl(g, 0.1, 0.42, M.metal, -0.34, 1.82, -0.2);
+    addCyl(g, 0.1, 0.42, M.metal, -0.16, 1.82, -0.2);
+    addCyl(g, 0.025, 0.46, M.metal, 0.24, 1.9, 0.14);
+    addAnim(g, addCyl(g, 0.06, 0.1, M.neonPink, 0.24, 2.16, 0.14), 'pulse', { phase: 1.5 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.02, 6, 18), M.cyan);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 1.78; g.add(ring); addAnim(g, ring, 'spin', { speed: 1.0 });
   } else if (type === 'solar') {
     addBox(g, 0.82, 0.06, 0.82, M.dark, 0, 0.03, 0, false);
     for (const z of [-0.17, 0.17]) {
@@ -430,7 +750,7 @@ function buildMesh(type, level = 1) {
     addBox(g, 0.08, 0.2, 0.08, M.metal, -0.3, 0.13, 0);
     addBox(g, 0.08, 0.2, 0.08, M.metal, 0.3, 0.13, 0);
     addBox(g, 0.16, 0.14, 0.1, M.cyanDim, 0.29, 0.14, -0.28);
-  } else if (type === 'water') {
+  } else if (type === 'watertower') {
     addBox(g, 0.78, 0.06, 0.78, M.dark, 0, 0.03, 0, false);
     for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) addCyl(g, 0.035, 0.34, M.metal, x, 0.21, z);
     addCyl(g, 0.28, 0.34, M.blue, 0, 0.56, 0);
@@ -438,35 +758,15 @@ function buildMesh(type, level = 1) {
     addCyl(g, 0.3, 0.07, std(0x1d6fb8), 0, 0.74, 0);
     addCyl(g, 0.08, 0.06, M.metal, 0, 0.8, 0);
     addCyl(g, 0.005, 0.2, M.metal, 0, 0.9, 0);
-  } else if (type === 'office') {
-    addBox(g, 0.7, 1.05, 0.7, M.slate, 0, 0.525, 0);
-    addBox(g, 0.78, 0.08, 0.78, M.dark, 0, 1.09, 0);
-    for (let i = 0; i < 4; i++) {
-      const y = 0.26 + i * 0.22;
-      addBox(g, 0.58, 0.06, 0.02, M.winBlue, 0, y, 0.355, false);
-      addBox(g, 0.58, 0.06, 0.02, M.winBlue, 0, y, -0.355, false);
-      addBox(g, 0.02, 0.06, 0.58, M.winBlue, 0.355, y, 0, false);
-      addBox(g, 0.02, 0.06, 0.58, M.winBlue, -0.355, y, 0, false);
-    }
-    addCyl(g, 0.012, 0.36, M.metal, 0.18, 1.31, 0.18);
-    const led = addBox(g, 0.06, 0.06, 0.06, M.red, 0.18, 1.5, 0.18, false);
-    animated.push({ obj: led, kind: 'blink', phase: Math.random() * 6 });
-    addBox(g, 0.38, 0.12, 0.03, std(0x14324d), 0, 0.92, 0.36, false);
-  } else if (type === 'server') {
-    addBox(g, 0.62, 0.82, 0.62, M.dark, 0, 0.41, 0);
-    addBox(g, 0.68, 0.08, 0.68, std(0x2b333d), 0, 0.86, 0);
-    for (const x of [-0.315, 0.315]) {
-      for (let i = 0; i < 3; i++) addBox(g, 0.02, 0.08, 0.34, i === 1 ? M.cyan : M.cyanDim, x, 0.22 + i * 0.22, 0, false);
-    }
-    for (let i = 0; i < 3; i++) addBox(g, 0.34, 0.08, 0.02, i === 1 ? M.cyan : M.cyanDim, 0, 0.22 + i * 0.22, 0.315, false);
-    addCyl(g, 0.015, 0.42, M.metal, 0.2, 1.1, -0.18);
-    const orb = addBox(g, 0.09, 0.09, 0.09, M.cyan, 0.2, 1.34, -0.18, false);
-    animated.push({ obj: orb, kind: 'pulse', phase: Math.random() * 6 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.022, 6, 16), M.cyan);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 1.02;
-    g.add(ring);
-    animated.push({ obj: ring, kind: 'spin', speed: 1.4 });
+    addCyl(g, 0.06, 0.14, M.pipeBlue, 0.28, 0.2, 0.24, cylGeo).rotation.z = Math.PI / 2;
+  } else if (type === 'park') {
+    addBox(g, 0.88, 0.07, 0.88, M.grass, 0, 0.035, 0, false);
+    addBox(g, 0.26, 0.02, 0.26, M.pond, 0.22, 0.08, 0.2, false);
+    addTree(g, -0.2, -0.18, 0.9, M.leaf);
+    addTree(g, 0.2, -0.2, 0.7, M.leaf2);
+    addTree(g, -0.16, 0.22, 0.62, M.leaf);
+    addBox(g, 0.3, 0.04, 0.1, M.door, 0, 0.22, -0.34);
+    addBox(g, 0.1, 0.16, 0.04, M.door, 0, 0.13, -0.34);
   } else if (type === 'hall') {
     addBox(g, 0.88, 0.48, 0.88, M.cream, 0, 0.24, 0);
     addBox(g, 0.96, 0.09, 0.96, M.blue, 0, 0.53, 0);
@@ -477,104 +777,331 @@ function buildMesh(type, level = 1) {
     addBox(g, 0.08, 0.07, 0.02, M.win, -0.28, 0.28, 0.445, false);
     addBox(g, 0.08, 0.07, 0.02, M.win, 0.28, 0.28, 0.445, false);
     addCyl(g, 0.018, 0.52, M.metal, 0, 1.65, 0);
-    const orb = addCyl(g, 0.09, 0.14, M.cyan, 0, 1.95, 0);
-    animated.push({ obj: orb, kind: 'pulse', phase: 0 });
+    addAnim(g, addCyl(g, 0.09, 0.14, M.cyan, 0, 1.95, 0), 'pulse', { phase: 0 });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.022, 6, 18), M.cyan);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 1.5;
-    g.add(ring);
-    animated.push({ obj: ring, kind: 'spin', speed: 0.8 });
+    ring.rotation.x = Math.PI / 2; ring.position.y = 1.5; g.add(ring); addAnim(g, ring, 'spin', { speed: 0.8 });
   }
-  if (level > 1) g.scale.y = 1 + (level - 1) * 0.22;
   return g;
 }
 
-const popAnims = [];
-function addBuildingAt(gx, gz, type, level = 1, animate = true) {
-  const w = cellWorld(gx, gz);
-  const g = buildMesh(type, level);
-  g.position.set(w.x, 0, w.z);
-  g.userData = { gx, gz, type, level, baseLevel: level };
-  scene.add(g);
-  const cell = { type, level, group: g };
-  cells[idx(gx, gz)] = cell;
-  if (animate) {
-    g.scale.set(0.25, 0.25, 0.25);
-    popAnims.push({ group: g, t: 0, level });
-  }
-  return cell;
+function buildZonePlot(zoneId) {
+  const z = ZONES[zoneId];
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: z.colorHex, roughness: 0.8, emissive: z.colorHex, emissiveIntensity: 0.25 });
+  const inner = std(0x1d2a2a, { roughness: 0.95 });
+  addBox(g, 0.88, 0.045, 0.88, mat, 0, 0.025, 0, false);
+  addBox(g, 0.64, 0.05, 0.64, inner, 0, 0.03, 0, false);
+  for (const [x, zz] of [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]]) addBox(g, 0.07, 0.2, 0.07, mat, x, 0.12, zz, false);
+  addBox(g, 0.26, 0.05, 0.26, mat, 0, 0.22, 0, false);
+  return g;
 }
 
-function removeBuildingAt(gx, gz) {
+// ---------------------------------------------------------------------------
+// Warning sprites above buildings
+// ---------------------------------------------------------------------------
+const WARN_LABEL = { road:'JALAN', water:'AIR', power:'LISTRIK', pipe:'PIPA', cable:'KABEL' };
+const WARN_COLOR = { road:'#ffd166', water:'#6ec6ff', power:'#ffd166', pipe:'#6ec6ff', cable:'#ffd166' };
+const warnTex = {};
+function warningTexture(kind) {
+  if (warnTex[kind]) return warnTex[kind];
+  const c = document.createElement('canvas');
+  c.width = 200; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(20, 22, 24, 0.92)';
+  g.fillRect(2, 2, 196, 60);
+  g.strokeStyle = '#ca3636'; g.lineWidth = 4; g.strokeRect(4, 4, 192, 56);
+  const col = WARN_COLOR[kind] || '#ffd166';
+  g.fillStyle = col; g.strokeStyle = '#1e1e1f'; g.lineWidth = 3;
+  if (kind === 'water' || kind === 'pipe') {
+    g.beginPath(); g.moveTo(32, 10); g.lineTo(46, 32); g.lineTo(32, 52); g.lineTo(18, 32); g.closePath(); g.fill(); g.stroke();
+  } else if (kind === 'power' || kind === 'cable') {
+    g.beginPath(); g.moveTo(36, 10); g.lineTo(20, 34); g.lineTo(31, 34); g.lineTo(27, 54); g.lineTo(45, 28); g.lineTo(34, 28); g.closePath(); g.fill(); g.stroke();
+  } else {
+    g.fillStyle = '#2c313a'; g.fillRect(14, 18, 36, 28); g.strokeRect(14, 18, 36, 28);
+    g.fillStyle = '#ffd166'; g.fillRect(29, 21, 6, 8); g.fillRect(29, 35, 6, 8);
+  }
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 26px sans-serif';
+  g.textBaseline = 'middle';
+  g.fillText(WARN_LABEL[kind] || kind, 58, 34, 132);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  warnTex[kind] = tex;
+  return tex;
+}
+let activeWarnings = [];
+function getWarnSprite(cell, kind) {
+  if (!cell.warnSprites) cell.warnSprites = {};
+  if (!cell.warnSprites[kind]) {
+    const mat = new THREE.SpriteMaterial({ map: warningTexture(kind), transparent: true, depthTest: false, depthWrite: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(1.12, 0.36, 1);
+    sp.renderOrder = 20;
+    scene.add(sp);
+    cell.warnSprites[kind] = sp;
+  }
+  return cell.warnSprites[kind];
+}
+function disposeWarnSprites(cell) {
+  if (!cell || !cell.warnSprites) return;
+  for (const sp of Object.values(cell.warnSprites)) { scene.remove(sp); sp.material.dispose(); }
+  cell.warnSprites = null;
+}
+const WARN_ORDER = ['road', 'water', 'power', 'pipe', 'cable'];
+function updateWarnings() {
+  activeWarnings = [];
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    if (!cell) continue;
+    const flags = cell.warn || {};
+    const w = cellWorld(cell.gx, cell.gz);
+    let topY = (cell.warnY || 0.9) * (cell.zone ? 1 : (cell.level || 1 > 1 ? 1 : 1));
+    if (cell.type === 'zone') topY = 0.62;
+    let slot = 0;
+    for (const kind of WARN_ORDER) {
+      const sp = getWarnSprite(cell, kind);
+      if (flags[kind]) {
+        sp.visible = true;
+        activeWarnings.push({ sp, x:w.x, z:w.z, baseY:topY + slot * 0.32, phase:(i % 7) * 0.9 });
+        slot++;
+      } else {
+        sp.visible = false;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Connectivity helpers
+// ---------------------------------------------------------------------------
+let waterNet = new Set(), powerNet = new Set();
+
+function nodeAt(gx, gz, kind) {
+  if (!inGrid(gx, gz)) return false;
+  const c = cells[idx(gx, gz)];
+  if (!c) return false;
+  if (kind === 'water') return c.type === 'pipe' || (c.type === 'road' && c.pipe === true);
+  return c.type === 'cable' || (c.type === 'road' && c.cable === true);
+}
+function sourceNear(gx, gz, sourceType) {
+  for (const [dx, dz] of DIRS) {
+    if (!inGrid(gx + dx, gz + dz)) continue;
+    const c = cells[idx(gx + dx, gz + dz)];
+    if (c && c.type === sourceType) return true;
+  }
+  return false;
+}
+function computeNetworks() {
+  const build = (kind, sourceType) => {
+    const visited = new Set();
+    const queue = [];
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (!c || !nodeAt(c.gx, c.gz, kind)) continue;
+      if (sourceNear(c.gx, c.gz, sourceType)) { visited.add(i); queue.push(i); }
+    }
+    let head = 0;
+    while (head < queue.length) {
+      const i = queue[head++];
+      const c = cells[i];
+      for (const [dx, dz] of DIRS) {
+        const nx = c.gx + dx, nz = c.gz + dz;
+        if (!inGrid(nx, nz)) continue;
+        const ni = idx(nx, nz);
+        if (visited.has(ni)) continue;
+        const nc = cells[ni];
+        if (nc && nodeAt(nx, nz, kind)) { visited.add(ni); queue.push(ni); }
+      }
+    }
+    return visited;
+  };
+  waterNet = build('water', 'watertower');
+  powerNet = build('power', 'solar');
+}
+function hasAdjacentRoad(gx, gz) {
+  for (const [dx, dz] of DIRS) {
+    if (!inGrid(gx + dx, gz + dz)) continue;
+    const c = cells[idx(gx + dx, gz + dz)];
+    if (c && c.type === 'road') return true;
+  }
+  return false;
+}
+function hasAdjacentNet(gx, gz, net) {
+  for (const [dx, dz] of DIRS) {
+    if (!inGrid(gx + dx, gz + dz)) continue;
+    if (net.has(idx(gx + dx, gz + dz))) return true;
+  }
+  return false;
+}
+function hasAdjacentNode(gx, gz, kind) {
+  for (const [dx, dz] of DIRS) if (nodeAt(gx + dx, gz + dz, kind)) return true;
+  return false;
+}
+
+// nearest-road field for automatic building orientation
+let roadField = new Map();
+function computeRoadField() {
+  roadField = new Map();
+  const queue = [];
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    if (c && c.type === 'road') { roadField.set(i, { tx:c.gx, tz:c.gz }); queue.push(i); }
+  }
+  let head = 0;
+  while (head < queue.length) {
+    const i = queue[head++];
+    const gx = i % GRID, gz = (i / GRID) | 0;
+    const t = roadField.get(i);
+    for (const [dx, dz] of DIRS) {
+      const nx = gx + dx, nz = gz + dz;
+      if (!inGrid(nx, nz)) continue;
+      const ni = idx(nx, nz);
+      if (roadField.has(ni)) continue;
+      roadField.set(ni, t);
+      queue.push(ni);
+    }
+  }
+}
+function yawToNearestRoad(gx, gz) {
+  const t = roadField.get(idx(gx, gz));
+  if (!t) return 0;
+  const dx = t.tx - gx, dz = t.tz - gz;
+  if (Math.abs(dx) >= Math.abs(dz)) return dx > 0 ? Math.PI / 2 : -Math.PI / 2;
+  return dz >= 0 ? 0 : Math.PI;
+}
+function reorientBuildings() {
+  computeRoadField();
+  for (const cell of cells) {
+    if (!cell || !cell.group) continue;
+    const d = cell.type === 'zone' ? null : DEFS[cell.type];
+    if (d && d.needsRoad) cell.group.rotation.y = yawToNearestRoad(cell.gx, cell.gz);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cell placement / removal
+// ---------------------------------------------------------------------------
+function removeCellAt(gx, gz) {
   const i = idx(gx, gz);
   const cell = cells[i];
   if (!cell) return;
-  scene.remove(cell.group);
+  disposeWarnSprites(cell);
+  if (cell.group) {
+    scene.remove(cell.group);
+    animated = animated.filter(a => a.owner !== cell.group);
+  }
   cells[i] = null;
+}
+function createCell(gx, gz, type, opts = {}) {
+  const w = cellWorld(gx, gz);
+  let group;
+  if (type === 'zone') group = buildZonePlot(opts.zone);
+  else group = buildMesh(type);
+  group.position.set(w.x, 0, w.z);
+  scene.add(group);
+  const def = DEFS[type];
+  const cell = {
+    gx, gz, type, zone: opts.zone || null, level: opts.level || 1, age: 0, pending: 0,
+    pipe: !!opts.pipe, cable: !!opts.cable, group, warnSprites: null, warn: {}, svc: null,
+    warnY: (def && (def.warnY || def.height)) || 0.9,
+    phase: Math.random() * 6,
+  };
+  if (group.userData.pipeMesh) group.userData.pipeMesh.visible = cell.pipe;
+  if (group.userData.cableMesh) group.userData.cableMesh.visible = cell.cable;
+  cells[idx(gx, gz)] = cell;
+  if (opts.animate) {
+    group.scale.setScalar(0.25);
+    popAnims.push({ group, t: 0, finalScale: 1 });
+  }
+  return cell;
+}
+const popAnims = [];
+
+function zoneGrowTicks(zoneId) { return Math.max(1, ZONES[zoneId].growTicks - (currentIsland.growMinus || 0)); }
+function zoneUpgradeDataCost(zoneId, tierIndex) {
+  return Math.ceil(ZONE_TIERS[zoneId][tierIndex].dataCost * (currentIsland.upgradeDataMul || 1));
+}
+
+function growZoneCell(cell) {
+  const z = ZONES[cell.zone];
+  const tier = ZONE_TIERS[cell.zone][0];
+  if (cell.group) { scene.remove(cell.group); animated = animated.filter(a => a.owner !== cell.group); }
+  disposeWarnSprites(cell);
+  const w = cellWorld(cell.gx, cell.gz);
+  const group = buildMesh(tier.type);
+  group.position.set(w.x, 0, w.z);
+  group.rotation.y = yawToNearestRoad(cell.gx, cell.gz);
+  scene.add(group);
+  cell.type = tier.type; cell.level = 1; cell.group = group; cell.age = 0; cell.warnSprites = null;
+  group.scale.setScalar(0.3);
+  popAnims.push({ group, t: 0, finalScale: 1 });
+  logLine(`${tier.name} tumbuh di zona ${z.short.toLowerCase()}`);
+  buildSound(false);
 }
 
 // ---------------------------------------------------------------------------
-// Game state
+// Game state, save, events
 // ---------------------------------------------------------------------------
-const START_COINS = 220, START_DATA = 35;
+const START_COINS = 240, START_DATA = 45;
+const SAVE_KEY = 'leotown-save-v1';
 let state = 'title';
 let coins = START_COINS, data = START_DATA;
-let cityLevel = 1, objectiveIndex = 0;
-let happyBoost = 0;
-let tool = null, activeCat = 'all';
-let inspect = null;
-let stats = { income: 0, pop: 0, dataRate: 0, powerUse: 0, waterUse: 0, energyCap: 30, waterCap: 30, houses: 0, shops: 0, parks: 0, servers: 0, offices: 0, happiness: 60, eff: 1, powerOk: true, waterOk: true };
-let tickAcc = 0, eventTimer = 30, happyTick = 0;
-let toastTimer = 0;
+let cityLevel = 1, objectiveIndex = 0, happyBoost = 0;
+let tool = null, activeTab = 'jaringan', inspect = null;
+let stats = { income:0, pop:0, dataRate:0, powerUse:0, waterUse:0, energyCap:0, waterCap:0, happiness:60, eff:1, powerOk:true, waterOk:true };
+let tickAcc = 0, eventTimer = 32, toastTimer = 0, elapsed = 0;
 let muted = false;
 try { muted = localStorage.getItem('kodekota-muted') === '1'; } catch {}
+const history = [];
 
 const OBJECTIVES = [
-  { text: 'Bangun 2 Rumah', reward: { coins: 40 }, check: s => s.houses >= 2 },
-  { text: 'Bangun 1 Toko', reward: { coins: 50, data: 10 }, check: s => s.shops >= 1 },
-  { text: 'Bangun 1 Taman', reward: { coins: 35 }, check: s => s.parks >= 1 },
-  { text: 'Capai populasi 16', reward: { coins: 80, data: 15 }, levelUpTo: 2, check: s => s.pop >= 16 },
-  { text: 'Bangun Server Data', reward: { data: 20 }, check: s => s.servers >= 1 },
-  { text: 'Capai populasi 40', reward: { coins: 120, data: 25 }, levelUpTo: 3, check: s => s.pop >= 40 },
-  { text: 'Kebahagiaan warga 75%', reward: { coins: 100, data: 30 }, check: s => s.happiness >= 75 },
-  { text: 'Kota mandiri: populasi 70', reward: { coins: 300, data: 50 }, check: s => s.pop >= 70 },
+  { text:'Bangun 1 lahan Zona Perumahan baru', reward:{ coins:45 }, check:s => s.zonesR >= 2 },
+  { text:'Bangun 1 lahan Zona Komersial', reward:{ coins:50, data:10 }, check:s => s.zonesC >= 1 },
+  { text:'Bangun 1 lahan Zona Industri', reward:{ coins:55, data:10 }, check:s => s.zonesI >= 1 },
+  { text:'Capai populasi 16 warga', reward:{ coins:80, data:15 }, check:s => s.pop >= 16 },
+  { text:'Upgrade 1 bangunan ke tier 2', reward:{ data:15 }, check:s => s.upgrades >= 1 },
+  { text:'Perluas jaringan: 8 pipa air dan 8 kabel listrik', reward:{ coins:60, data:15 }, check:s => s.pipes >= 8 && s.cables >= 8 },
+  { text:'Capai populasi 40 warga', reward:{ coins:120, data:25 }, check:s => s.pop >= 40 },
+  { text:'Kebahagiaan warga 75%', reward:{ coins:100, data:30 }, check:s => s.happiness >= 75 },
+  { text:'Negara mandiri: populasi 75', reward:{ coins:250, data:50 }, check:s => s.pop >= 75 },
 ];
 
 const EVENTS = [
-  { text: 'Donasi startup lokal +35 koin', kind: 'good', run: () => { coins += 35; } },
-  { text: 'Bug bounty ditemukan +8 data', kind: 'good', run: () => { data += 8; } },
-  { text: 'Festival distrik: warga senang', kind: 'good', run: () => { happyBoost += 8; } },
-  { text: 'Demo warga: kebahagiaan turun', kind: 'warn', run: () => { happyBoost -= 8; } },
-  { text: 'Bot menyerang server! -5 data', kind: 'warn', run: () => { data = Math.max(0, data - 5); } },
-  { text: 'Pemadaman singkat: perbaikan -15 koin', kind: 'warn', run: () => { coins = Math.max(0, coins - 15); } },
+  { text:'Donasi startup lokal: +35 koin', kind:'good', run:() => { coins += 35; } },
+  { text:'Bug bounty ditemukan: +8 data', kind:'good', run:() => { data += 8; } },
+  { text:'Festival distrik: warga lebih senang', kind:'good', run:() => { happyBoost += 8; } },
+  { text:'Demo warga: kebahagiaan turun', kind:'warn', run:() => { happyBoost -= 8; } },
+  { text:'Bot menyerang jaringan: -5 data', kind:'warn', run:() => { data = Math.max(0, data - 5); } },
+  { text:'Pemadaman singkat: perbaikan -15 koin', kind:'warn', run:() => { coins = Math.max(0, coins - 15); } },
 ];
 
-function logLine(text, warn = false) {
-  const box = $('log');
-  const div = document.createElement('div');
-  if (warn) div.className = 'warn';
-  div.textContent = text;
-  box.prepend(div);
-  while (box.children.length > 3) box.lastChild.remove();
+function logLine(text) {
+  history.unshift(text);
+  while (history.length > 14) history.pop();
+  renderHistory();
 }
-function toast(text, kind = '', sec = 1.8) {
+function renderHistory() {
+  const box = $('history');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!history.length) { const d = document.createElement('div'); d.textContent = 'Belum ada kejadian.'; box.appendChild(d); return; }
+  for (const line of history.slice(0, 8)) { const d = document.createElement('div'); d.textContent = line; box.appendChild(d); }
+}
+function toast(text, kind = '', sec = 2.1) {
   const el = $('toast');
   el.textContent = text;
   el.className = 'show ' + kind;
+  el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
   toastTimer = sec;
 }
 
-// ---------------------------------------------------------------------------
 // Audio
-// ---------------------------------------------------------------------------
 let audio = null;
 function unlockAudio() {
-  try {
-    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-  } catch {}
+  try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {}
 }
-function tone(freq, dur, type = 'square', slideTo = freq, vol = 0.08, delay = 0) {
+function tone(freq, dur, type = 'square', slideTo = freq, vol = 0.07, delay = 0) {
   if (muted || !audio || audio.state !== 'running') return;
   const t = audio.currentTime + delay;
   const osc = audio.createOscillator(), gain = audio.createGain();
@@ -585,107 +1112,219 @@ function tone(freq, dur, type = 'square', slideTo = freq, vol = 0.08, delay = 0)
   gain.gain.linearRampToValueAtTime(vol, t + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(gain).connect(audio.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.02);
+  osc.start(t); osc.stop(t + dur + 0.02);
 }
-function clickSound() { tone(520, 0.05, 'square', 420, 0.045); }
-function buildSound(big = false) {
-  tone(big ? 220 : 330, 0.08, 'triangle', big ? 330 : 440, 0.08);
-  tone(big ? 330 : 440, 0.1, 'triangle', big ? 440 : 550, 0.06, 0.06);
-}
-function coinSound() { tone(880, 0.06, 'square', 1100, 0.03); }
-function errorSound() { tone(180, 0.14, 'sawtooth', 120, 0.06); }
-function upgradeSound() { tone(440, 0.08, 'triangle', 660, 0.07); tone(660, 0.12, 'triangle', 880, 0.07, 0.07); tone(880, 0.2, 'triangle', 1100, 0.06, 0.15); }
+const clickSound = () => tone(520, 0.05, 'square', 420, 0.04);
+const buildSound = big => { tone(big ? 220 : 330, 0.08, 'triangle', big ? 330 : 440, 0.07); tone(big ? 330 : 440, 0.1, 'triangle', big ? 440 : 550, 0.05, 0.06); };
+const coinSound = () => tone(880, 0.06, 'square', 1100, 0.028);
+const errorSound = () => tone(180, 0.14, 'sawtooth', 120, 0.055);
+const upgradeSound = () => { tone(440, 0.08, 'triangle', 660, 0.06); tone(660, 0.12, 'triangle', 880, 0.06, 0.07); tone(880, 0.2, 'triangle', 1100, 0.05, 0.15); };
+function victorySound() { tone(440, 0.12, 'triangle', 660, 0.08); tone(660, 0.12, 'triangle', 880, 0.08, 0.1); tone(880, 0.3, 'triangle', 1320, 0.08, 0.2); }
 
 // ---------------------------------------------------------------------------
-// Stats & simulation
+// Stats, growth, level, objectives
 // ---------------------------------------------------------------------------
 function computeStats() {
-  const s = { income: 0, pop: 0, dataRate: 0, powerUse: 0, waterUse: 0, energyCap: 0, waterCap: 0, houses: 0, shops: 0, parks: 0, servers: 0, offices: 0, happyAura: 0, commerce: 0 };
+  computeNetworks();
+  const s = { income:0, pop:0, dataRate:0, powerUse:0, waterUse:0, energyCap:0, waterCap:0, happyAura:0, commerce:0,
+    zonesR:0, zonesC:0, zonesI:0, pipes:0, cables:0, upgrades:0, missingWater:0, missingPower:0, missingRoad:0, buildings:0 };
+  let zonePlots = 0;
   for (const cell of cells) {
     if (!cell) continue;
-    const d = DEFS[cell.type], lv = cell.level || 1;
-    s.income += (d.income || 0) * lv;
-    s.pop += (d.pop || 0) * lv;
-    s.dataRate += (d.dataRate || 0) * lv;
-    s.powerUse += (d.power || 0) * lv;
-    s.waterUse += (d.water || 0) * lv;
-    s.energyCap += (d.energyCap || 0) * lv;
-    s.waterCap += (d.waterCap || 0) * lv;
-    if (cell.type === 'house') s.houses++;
-    if (cell.type === 'shop') s.shops++;
-    if (cell.type === 'park') { s.parks++; s.happyAura += (d.happyAura || 0) * lv; }
-    if (cell.type === 'server') s.servers++;
-    if (cell.type === 'office') s.offices++;
-    if (cell.type === 'shop' || cell.type === 'office') s.commerce++;
+    cell.warn = {};
+    const def = DEFS[cell.type];
+    if (cell.type === 'road') {
+      if (cell.pipe) s.pipes++;
+      if (cell.cable) s.cables++;
+      continue;
+    }
+    if (cell.type === 'pipe') { s.pipes++; continue; }
+    if (cell.type === 'cable') { s.cables++; continue; }
+    if (cell.type === 'zone') {
+      zonePlots++;
+      if (cell.zone === 'r') s.zonesR++;
+      else if (cell.zone === 'c') s.zonesC++;
+      else s.zonesI++;
+      if (!hasAdjacentRoad(cell.gx, cell.gz)) cell.warn.road = true;
+      continue;
+    }
+    if (!def) continue;
+    const zoneId = def.zone || null;
+    const lv = cell.level || 1;
+    const mult = zoneId ? 1 : lv;
+    if (zoneId === 'r') s.zonesR++;
+    else if (zoneId === 'c') { s.zonesC++; s.commerce++; }
+    else if (zoneId === 'i') s.zonesI++;
+    s.buildings++;
+    if (cell.type === 'hall') {
+      s.income += def.income * mult;
+      s.pop += def.pop * mult;
+      s.energyCap += def.energyCap * mult;
+      s.waterCap += def.waterCap * mult;
+      continue;
+    }
+    if (cell.type === 'park') { s.happyAura += def.happyAura * mult; continue; }
+    if (cell.type === 'watertower') {
+      s.waterCap += def.waterCap * mult;
+      if (!hasAdjacentNode(cell.gx, cell.gz, 'water')) cell.warn.pipe = true;
+      continue;
+    }
+    if (cell.type === 'solar') {
+      s.energyCap += def.energyCap * mult;
+      if (!hasAdjacentNode(cell.gx, cell.gz, 'power')) cell.warn.cable = true;
+      continue;
+    }
+    // zone buildings
+    const roadOk = !def.needsRoad || hasAdjacentRoad(cell.gx, cell.gz);
+    const waterOk = !def.water || hasAdjacentNet(cell.gx, cell.gz, waterNet);
+    const powerOk = !def.power || hasAdjacentNet(cell.gx, cell.gz, powerNet);
+    cell.svc = { roadOk, waterOk, powerOk };
+    if (!roadOk) { cell.warn.road = true; s.missingRoad++; }
+    if (!waterOk) { cell.warn.water = true; s.missingWater++; }
+    if (!powerOk) { cell.warn.power = true; s.missingPower++; }
+    const localEff = roadOk && waterOk && powerOk ? 1 : 0.5;
+    s.income += def.income * mult * localEff;
+    s.pop += def.pop * mult;
+    s.dataRate += def.dataRate * mult * localEff;
+    s.powerUse += def.power * mult;
+    s.waterUse += def.water * mult;
+    if (zoneId && lv >= 2) s.upgrades++;
   }
-  const powerOk = s.energyCap >= s.powerUse;
-  const waterOk = s.waterCap >= s.waterUse;
-  const effP = powerOk ? 1 : 0.5 + 0.5 * s.energyCap / Math.max(1, s.powerUse);
-  const effW = waterOk ? 1 : 0.5 + 0.5 * s.waterCap / Math.max(1, s.waterUse);
+  s.waterCap += currentIsland.waterCapBonus || 0;
+  const powerCapOk = s.energyCap >= s.powerUse;
+  const waterCapOk = s.waterCap >= s.waterUse;
+  const effP = powerCapOk ? 1 : 0.5 + 0.5 * s.energyCap / Math.max(1, s.powerUse);
+  const effW = waterCapOk ? 1 : 0.5 + 0.5 * s.waterCap / Math.max(1, s.waterUse);
   const eff = Math.min(effP, effW);
   s.eff = eff;
-  s.income = Math.round(s.income * eff);
-  s.dataRate = +(s.dataRate * eff).toFixed(1);
-  let happy = 55 + Math.min(25, s.happyAura) + Math.min(10, s.commerce * 1) + (cityLevel - 1) * 3 + happyBoost;
-  if (!powerOk) happy -= 16;
-  if (!waterOk) happy -= 12;
+  s.powerOk = powerCapOk; s.waterOk = waterCapOk;
+  const taxBoost = 1 + (cityLevel - 1) * 0.08;
+  s.income = Math.round(s.income * eff * taxBoost * (currentIsland.incomeMul || 1));
+  s.dataRate = +(s.dataRate * eff * taxBoost * (currentIsland.dataMul || 1)).toFixed(1);
+  let happy = 55 + Math.min(25, s.happyAura) + Math.min(10, s.commerce) + (cityLevel - 1) * 3 + happyBoost + (currentIsland.happyBonus || 0);
+  if (!powerCapOk) happy -= 16;
+  if (!waterCapOk) happy -= 12;
+  happy -= Math.min(20, s.missingWater * 3 + s.missingPower * 3 + s.missingRoad * 2);
   s.happiness = clamp(Math.round(happy), 5, 100);
-  s.powerOk = powerOk; s.waterOk = waterOk;
+  s.zonePlots = zonePlots;
   return s;
 }
 
 function refreshStats() {
   stats = computeStats();
+  updateWarnings();
   updateHUD();
 }
 
+function checkLevelUp() {
+  if (cityLevel === 1 && stats.pop >= 16 && stats.income >= 24 && stats.dataRate >= 2) levelUp(2, 120, 25);
+  else if (cityLevel === 2 && stats.pop >= 40 && stats.income >= 70 && stats.dataRate >= 8) levelUp(3, 250, 50);
+}
+function levelUp(lv, rewardCoins, rewardData) {
+  cityLevel = lv;
+  coins += rewardCoins; data += rewardData;
+  toast(`Negara naik ke Level ${lv}: +${rewardCoins} koin, +${rewardData} data`, 'good', 2.6);
+  logLine(`negara naik ke level ${lv}`);
+  victorySound();
+  refreshStats();
+  saveGame();
+}
 function checkObjective() {
   const obj = OBJECTIVES[objectiveIndex];
-  if (!obj) return;
-  if (!obj.check(stats)) return;
+  if (!obj || !obj.check(stats)) return;
   objectiveIndex++;
   if (obj.reward.coins) coins += obj.reward.coins;
   if (obj.reward.data) data += obj.reward.data;
-  if (obj.levelUpTo && cityLevel < obj.levelUpTo) {
-    cityLevel = obj.levelUpTo;
-    toast(`KOTA NAIK KE LEVEL ${cityLevel}!`, 'good', 2.4);
-    logLine(`level kota naik ke ${cityLevel}`, false);
-    tone(440, 0.12, 'triangle', 660, 0.09);
-    tone(660, 0.12, 'triangle', 880, 0.09, 0.1);
-    tone(880, 0.3, 'triangle', 1320, 0.09, 0.2);
-    refreshDock();
-  } else {
-    const rw = obj.reward.coins ? `+${obj.reward.coins} koin` : `+${obj.reward.data} data`;
-    toast(`TARGET SELESAI: ${obj.text} (${rw})`, 'good', 2.2);
-    logLine(`target selesai: ${obj.text}`, false);
-    tone(660, 0.1, 'triangle', 880, 0.07);
-    tone(880, 0.2, 'triangle', 1100, 0.07, 0.09);
-  }
+  const rw = [obj.reward.coins ? `+${obj.reward.coins} koin` : '', obj.reward.data ? `+${obj.reward.data} data` : ''].filter(Boolean).join(', ');
+  toast(`Target selesai: ${obj.text} (${rw})`, 'good', 2.3);
+  logLine(`target selesai: ${obj.text}`);
+  tone(660, 0.1, 'triangle', 880, 0.06);
+  tone(880, 0.2, 'triangle', 1100, 0.06, 0.09);
   refreshStats();
 }
 
 function triggerEvent() {
   const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
   ev.run();
-  toast(`EVENT: ${ev.text}`, ev.kind === 'good' ? 'good' : 'bad', 2.4);
-  logLine(ev.text, ev.kind !== 'good');
-  tone(ev.kind === 'good' ? 700 : 240, 0.18, 'triangle', ev.kind === 'good' ? 980 : 160, 0.06);
+  toast(`Event: ${ev.text}`, ev.kind === 'good' ? 'good' : 'bad', 2.4);
+  logLine(ev.text);
+  tone(ev.kind === 'good' ? 700 : 240, 0.18, 'triangle', ev.kind === 'good' ? 980 : 160, 0.055);
   refreshStats();
 }
 
 function gameTick() {
+  // grow zone plots that touch a road
+  let grew = false;
+  for (const cell of cells) {
+    if (!cell || cell.type !== 'zone') continue;
+    if (!hasAdjacentRoad(cell.gx, cell.gz)) continue;
+    cell.age = (cell.age || 0) + 1;
+    if (cell.age >= zoneGrowTicks(cell.zone)) { growZoneCell(cell); grew = true; }
+  }
+  if (grew) reorientBuildings();
   stats = computeStats();
   coins += stats.income;
   data += stats.dataRate;
+  checkLevelUp();
   checkObjective();
+  updateWarnings();
   updateHUD();
   saveGame();
 }
 
 // ---------------------------------------------------------------------------
-// HUD & dock rendering
+// Save / load
 // ---------------------------------------------------------------------------
+let saveTick = 0;
+function saveGame() {
+  if (state !== 'playing') return;
+  try {
+    const grid = cells.map(c => c ? { t:c.type, z:c.zone || null, l:c.level || 1, a:c.age || 0, pipe:!!c.pipe, cable:!!c.cable } : null);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v:3, island:currentIslandId, coins, data, cityLevel, objectiveIndex, happyBoost, grid, walk, mode }));
+  } catch {}
+}
+function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } }
+function clearAll() {
+  for (const cell of cells) { if (cell) { disposeWarnSprites(cell); if (cell.group) scene.remove(cell.group); } }
+  for (let i = 0; i < cells.length; i++) cells[i] = null;
+  animated = []; popAnims.length = 0; activeWarnings = [];
+}
+function loadGame() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!raw || (raw.v !== 2 && raw.v !== 3) || !Array.isArray(raw.grid) || raw.grid.length !== GRID * GRID) return false;
+    setIsland(raw.island || 'jawa');
+    clearAll();
+    if (raw.walk && Number.isFinite(raw.walk.x)) walk.x = raw.walk.x, walk.z = raw.walk.z, walk.yaw = raw.walk.yaw || 0, walk.pitch = raw.walk.pitch || 0;
+    coins = Number(raw.coins) || START_COINS;
+    data = Number(raw.data) || START_DATA;
+    cityLevel = clamp(Number(raw.cityLevel) || 1, 1, 3);
+    objectiveIndex = clamp(Number(raw.objectiveIndex) || 0, 0, OBJECTIVES.length);
+    happyBoost = Number(raw.happyBoost) || 0;
+    for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
+      const it = raw.grid[idx(gx, gz)];
+      if (!it || typeof it.t !== 'string' || !isLand(gx, gz)) continue;
+      if (it.t === 'zone' && ZONES[it.z]) {
+        const c = createCell(gx, gz, 'zone', { zone:it.z });
+        c.level = 0; c.age = Number(it.a) || 0;
+      } else if (DEFS[it.t] || ['road', 'pipe', 'cable', 'house', 'apartemen', 'menara', 'kios', 'ruko', 'mal', 'bengkel', 'pabrik', 'fabrikasi', 'solar', 'watertower', 'park', 'hall'].includes(it.t)) {
+        const zoneId = DEFS[it.t] && DEFS[it.t].zone ? DEFS[it.t].zone : null;
+        const c = createCell(gx, gz, it.t, { zone:zoneId, level:clamp(Number(it.l) || 1, 1, 3), pipe:!!it.pipe, cable:!!it.cable });
+        c.age = Number(it.a) || 0;
+      }
+    }
+    reorientBuildings();
+    return true;
+  } catch { return false; }
+}
+
+// ---------------------------------------------------------------------------
+// HUD & dock
+// ---------------------------------------------------------------------------
+function selectedToolsForTab(tabId) {
+  const t = TAB_DEFS.find(x => x.id === tabId);
+  return t ? t.tools : [];
+}
 function updateHUD() {
   $('h-coins').textContent = Math.floor(coins).toLocaleString('id-ID');
   $('h-data').textContent = Math.floor(data).toLocaleString('id-ID');
@@ -697,28 +1336,27 @@ function updateHUD() {
   $('h-water').textContent = `${stats.waterUse}/${stats.waterCap}`;
   $('chip-water').className = 'chip ' + (stats.waterOk ? '' : 'bad');
   $('h-level').textContent = `LV ${cityLevel}`;
-
+  $('h-island').textContent = currentIsland.short;
   const obj = OBJECTIVES[objectiveIndex];
-  const goalEl = $('goal');
   if (obj) {
-    goalEl.classList.remove('done');
-    $('goal-txt').textContent = obj.text;
+    $('goal-txt').textContent = `${objectiveIndex + 1}/${OBJECTIVES.length} · ${obj.text}`;
     $('goal-rw').textContent = obj.reward.coins ? `+${obj.reward.coins} koin` : `+${obj.reward.data} data`;
   } else {
-    goalEl.classList.add('done');
-    $('goal-txt').textContent = 'Semua target selesai! Kota kamu juara.';
+    $('goal-txt').textContent = 'Semua target selesai. Kota kamu sudah mandiri.';
     $('goal-rw').textContent = '';
   }
 }
-
 function renderTabs() {
   const box = $('tabs');
   box.innerHTML = '';
-  for (const c of CATS) {
+  for (const t of TAB_DEFS) {
     const b = document.createElement('button');
-    b.className = 'tab' + (activeCat === c.id ? ' active' : '');
-    b.textContent = c.label;
-    b.addEventListener('click', () => { activeCat = c.id; renderTabs(); renderCards(); clickSound(); });
+    b.className = 'tab' + (activeTab === t.id ? ' active' : '');
+    b.textContent = t.label;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', activeTab === t.id ? 'true' : 'false');
+    b.setAttribute('aria-label', `Kategori ${t.label}`);
+    b.addEventListener('click', () => { activeTab = t.id; renderTabs(); renderCards(); clickSound(); });
     box.appendChild(b);
   }
 }
@@ -726,18 +1364,21 @@ function refreshDock() { renderTabs(); renderCards(); }
 function renderCards() {
   const box = $('cards');
   box.innerHTML = '';
-  for (const type of BUILD_ORDER) {
+  for (const type of selectedToolsForTab(activeTab)) {
     const d = DEFS[type];
-    if (activeCat !== 'all' && d.cat !== activeCat) continue;
-    const locked = (d.unlockLevel || 1) > cityLevel;
+    const zid = d.zone || null;
+    const z = zid ? ZONES[zid] : null;
     const b = document.createElement('button');
-    b.className = 'card' + (tool === type ? ' selected' : '') + (locked ? ' locked' : '');
+    b.className = 'card' + (tool === type ? ' selected' : '');
     b.dataset.type = type;
-    let sub = d.desc;
-    b.innerHTML = `${ICONS[type]}<span class="nm">${d.name}</span><span class="cost">${d.cost} koin</span>${locked ? `<span class="lock">BUTUH LV ${d.unlockLevel}</span>` : `<span class="sub">${sub}</span>`}`;
+    b.setAttribute('aria-pressed', tool === type ? 'true' : 'false');
+    const visual = z ? `<span class="swatch" style="background:${z.color}" aria-hidden="true">${z.letter}</span>` : ICONS[type];
+    const nm = z ? z.name : d.name;
+    const summary = TOOL_SUMMARY[type] || '';
+    b.setAttribute('aria-label', `${nm}, ${d.cost} koin, ${summary}`);
+    b.innerHTML = `${visual}<span class="nm">${nm}</span><span class="cost">${d.cost} koin</span><span class="sub">${summary}</span>`;
     b.addEventListener('click', () => {
       unlockAudio();
-      if (locked) { toast(`${d.name} butuh Level ${d.unlockLevel}`, 'bad'); errorSound(); return; }
       tool = tool === type ? null : type;
       inspect = null; $('inspect').classList.remove('show');
       refreshDock(); refreshGhost(); clickSound();
@@ -747,16 +1388,13 @@ function renderCards() {
 }
 
 // ---------------------------------------------------------------------------
-// Placement & interaction
+// Placement rules
 // ---------------------------------------------------------------------------
-const ghostMatValid = new THREE.MeshBasicMaterial({ color: 0x6cc349, transparent: true, opacity: 0.5, depthWrite: false });
-const ghostMatBad = new THREE.MeshBasicMaterial({ color: 0xfb7876, transparent: true, opacity: 0.5, depthWrite: false });
-const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.92), ghostMatValid);
-ghost.position.y = 0.08;
-ghost.visible = false;
-scene.add(ghost);
-
-let hover = { gx: -1, gz: -1 };
+const ghostMatValid = new THREE.MeshBasicMaterial({ color: 0x6cc349, transparent: true, opacity: 0.45, depthWrite: false });
+const ghostMatBad = new THREE.MeshBasicMaterial({ color: 0xfb7876, transparent: true, opacity: 0.45, depthWrite: false });
+const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.1, 0.92), ghostMatValid);
+ghost.position.y = 0.09; ghost.visible = false; scene.add(ghost);
+let hover = { gx:-1, gz:-1 };
 const raycaster = new THREE.Raycaster();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const ndc = new THREE.Vector2();
@@ -772,20 +1410,18 @@ function pickTile(clientX, clientY) {
   return inGrid(gx, gz) ? { gx, gz } : null;
 }
 
-function hasRoadNeighbor(gx, gz) {
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    if (!inGrid(gx + dx, gz + dz)) continue;
-    const c = cells[idx(gx + dx, gz + dz)];
-    if (c && c.type === 'road') return true;
-  }
-  return false;
-}
 function canPlace(type, gx, gz) {
-  if (!inGrid(gx, gz) || cells[idx(gx, gz)]) return false;
+  if (!inGrid(gx, gz) || !isLand(gx, gz)) return false;
+  const existing = cells[idx(gx, gz)];
   const d = DEFS[type];
-  if ((d.unlockLevel || 1) > cityLevel) return false;
-  if (d.needsRoad && !hasRoadNeighbor(gx, gz)) return false;
   if (coins < d.cost) return false;
+  if (type === 'pipe' || type === 'cable') {
+    if (!existing) return true;
+    if (existing.type === 'road') return !existing[type];
+    return false;
+  }
+  if (existing) return false;
+  if (type === 'zone_r' || type === 'zone_c' || type === 'zone_i') return hasAdjacentRoad(gx, gz);
   return true;
 }
 
@@ -796,25 +1432,57 @@ function refreshGhost() {
   ghost.visible = true;
   ghost.material = ok ? ghostMatValid : ghostMatBad;
   const w = cellWorld(hover.gx, hover.gz);
-  ghost.position.set(w.x, 0.08, w.z);
+  ghost.position.set(w.x, 0.1, w.z);
 }
 
 function tryPlace(gx, gz) {
-  if (!tool) return;
+  if (!tool) return false;
   const d = DEFS[tool];
-  if (!inGrid(gx, gz)) { toast('Di luar area kota', 'bad'); return; }
-  if (cells[idx(gx, gz)]) { toast('Sudah ada bangunan di situ', 'bad'); errorSound(); return; }
-  if ((d.unlockLevel || 1) > cityLevel) { toast(`${d.name} butuh Level ${d.unlockLevel}`, 'bad'); errorSound(); return; }
-  if (d.needsRoad && !hasRoadNeighbor(gx, gz)) { toast(`${d.name} harus bersebelahan dengan jalan`, 'bad'); errorSound(); return; }
-  if (coins < d.cost) { toast('Koin belum cukup', 'bad'); errorSound(); return; }
+  if (!inGrid(gx, gz)) { toast('Di luar area negara', 'bad'); return false; }
+  if (!isLand(gx, gz)) { toast('Tidak bisa membangun di atas laut', 'bad'); errorSound(); return false; }
+  const existing = cells[idx(gx, gz)];
+  if (tool === 'pipe' || tool === 'cable') {
+    if (existing && existing.type === 'road') {
+      if (existing[tool]) { toast(`${d.name} sudah ada di jalan ini`, 'bad'); errorSound(); return false; }
+      if (coins < d.cost) { toast('Koin belum cukup', 'bad'); errorSound(); return false; }
+      coins -= d.cost; existing[tool] = true;
+      const mesh = tool === 'pipe' ? existing.group.userData.pipeMesh : existing.group.userData.cableMesh;
+      if (mesh) mesh.visible = true;
+      buildSound(false);
+      logLine(`${d.name.toLowerCase()} dipasang di jalan ${gx},${gz}`);
+      afterGridChange(); return true;
+    }
+    if (existing) { toast('Pipa dan kabel bisa ditaruh di jalan atau lahan kosong', 'bad'); errorSound(); return false; }
+    if (coins < d.cost) { toast('Koin belum cukup', 'bad'); errorSound(); return false; }
+    coins -= d.cost;
+    createCell(gx, gz, tool, { animate:true });
+    buildSound(false);
+    logLine(`${d.name.toLowerCase()} dibangun di ${gx},${gz}`);
+    afterGridChange(); return true;
+  }
+  if (existing) { toast('Sudah ada isi di tile ini', 'bad'); errorSound(); return false; }
+  const isZone = tool.startsWith('zone_');
+  if (isZone && !hasAdjacentRoad(gx, gz)) { toast('Zona harus bersebelahan dengan jalan', 'bad'); errorSound(); return false; }
+  if (coins < d.cost) { toast('Koin belum cukup', 'bad'); errorSound(); return false; }
   coins -= d.cost;
-  addBuildingAt(gx, gz, tool, 1, true);
-  buildSound(tool === 'hall' || tool === 'office' || tool === 'server');
-  logLine(`${d.name.toLowerCase()} dibangun di ${gx},${gz}`);
-  refreshStats();
-  saveGame();
-  // keep tool active for fast building; hide inspect
+  if (isZone) {
+    const zid = DEFS[tool].zone;
+    createCell(gx, gz, 'zone', { zone:zid, level:0, animate:true });
+    logLine(`lahan ${ZONES[zid].short.toLowerCase()} ditandai di ${gx},${gz}`);
+  } else {
+    createCell(gx, gz, tool, { animate:true });
+    logLine(`${d.name.toLowerCase()} dibangun di ${gx},${gz}`);
+  }
+  buildSound(tool === 'solar' || tool === 'watertower' || tool === 'park');
+  afterGridChange();
   inspect = null; $('inspect').classList.remove('show');
+  return true;
+}
+function afterGridChange() {
+  reorientBuildings();
+  refreshStats();
+  refreshGhost();
+  saveGame();
 }
 
 function openInspect(gx, gz) {
@@ -825,59 +1493,126 @@ function openInspect(gx, gz) {
   $('inspect').classList.add('show');
   clickSound();
 }
-
-function upgradeCostFor(cell) {
-  const d = DEFS[cell.type];
-  return Math.round((d.cost / 8 + 6) * (cell.level || 1));
+function zoneSpent(cell) {
+  const tiers = ZONE_TIERS[cell.zone];
+  let sum = tiers[0].cost;
+  if ((cell.level || 1) >= 2) sum += tiers[1].cost;
+  if ((cell.level || 1) >= 3) sum += tiers[2].cost;
+  return sum;
 }
-
 function renderInspect() {
   if (!inspect) return;
   const cell = cells[idx(inspect.gx, inspect.gz)];
   if (!cell) { $('inspect').classList.remove('show'); return; }
-  const d = DEFS[cell.type], lv = cell.level || 1;
-  $('ins-name').textContent = d.name;
-  $('ins-sub').textContent = `${d.desc} · (${inspect.gx}, ${inspect.gz})`;
-  const rows = [];
-  if (d.income) rows.push(['Pemasukan', `+${Math.round(d.income * lv * stats.eff)} koin/siklus`]);
-  if (d.pop) rows.push(['Warga', `+${d.pop * lv}`]);
-  if (d.dataRate) rows.push(['Produksi data', `+${(d.dataRate * lv * stats.eff).toFixed(1)} /siklus`]);
-  if (d.power) rows.push(['Butuh energi', String(d.power * lv)]);
-  if (d.water) rows.push(['Butuh air', String(d.water * lv)]);
-  if (d.energyCap) rows.push(['Kapasitas energi', `+${d.energyCap * lv}`]);
-  if (d.waterCap) rows.push(['Kapasitas air', `+${d.waterCap * lv}`]);
-  if (d.happyAura) rows.push(['Aura bahagia', `+${d.happyAura * lv}`]);
-  if (d.upgradeable !== false) rows.push(['Level', `<span class="pips">${[1, 2, 3].map(i => `<span class="pip ${i <= lv ? 'on' : ''}"></span>`).join('')}</span>`]);
-  $('ins-stats').innerHTML = rows.map(([a, b]) => `<div class="stat-line"><span>${a}</span><span>${b}</span></div>`).join('');
-
   const up = $('ins-upgrade'), sell = $('ins-sell');
-  if (d.upgradeable === false || lv >= 3) {
-    up.disabled = true;
-    up.textContent = d.upgradeable === false ? 'TIDAK BISA UPGRADE' : 'LEVEL MAKSIMAL';
+  let name, sub, rows = [];
+  if (cell.type === 'zone') {
+    const z = ZONES[cell.zone];
+    name = z.name; sub = `${z.summary}. Tumbuh dalam ${Math.max(0, z.growTicks - (cell.age || 0))} siklus lagi.`;
+    rows.push(['Status', hasAdjacentRoad(cell.gx, cell.gz) ? 'Tumbuh' : 'Butuh jalan di sebelah', !hasAdjacentRoad(cell.gx, cell.gz) ? 'bad' : '']);
+    rows.push(['Tahap', 'Lahan kosong']);
+    up.disabled = true; up.textContent = 'MENUNGGU TUMBUH';
+    sell.style.display = ''; sell.textContent = `BATAL (+${Math.floor(z.cost * 0.5)} koin)`;
+  } else if (cell.type === 'road') {
+    name = 'Jalan'; sub = `${DEFS.road.desc} (${cell.gx}, ${cell.gz})`;
+    rows.push(['Pipa air', cell.pipe ? 'Terpasang' : 'Belum ada', cell.pipe ? '' : 'warn']);
+    rows.push(['Kabel listrik', cell.cable ? 'Terpasang' : 'Belum ada', cell.cable ? '' : 'warn']);
+    up.disabled = true; up.textContent = 'TIDAK BISA UPGRADE';
+    sell.style.display = ''; sell.textContent = 'JUAL (+5 koin)';
+  } else if (cell.type === 'pipe' || cell.type === 'cable') {
+    name = DEFS[cell.type].name; sub = `${DEFS[cell.type].desc} (${cell.gx}, ${cell.gz})`;
+    rows.push(['Tersambung ke sumber', (cell.type === 'pipe' ? waterNet.has(idx(cell.gx, cell.gz)) : powerNet.has(idx(cell.gx, cell.gz))) ? 'Ya' : 'Belum', (cell.type === 'pipe' ? waterNet.has(idx(cell.gx, cell.gz)) : powerNet.has(idx(cell.gx, cell.gz))) ? '' : 'warn']);
+    up.disabled = true; up.textContent = 'TIDAK BISA UPGRADE';
+    sell.style.display = ''; sell.textContent = `JUAL (+${Math.floor(DEFS[cell.type].cost * 0.5)} koin)`;
   } else {
-    const cost = upgradeCostFor(cell);
-    up.disabled = data < cost;
-    up.textContent = `UPGRADE (${cost} DATA)`;
+    const d = DEFS[cell.type], lv = cell.level || 1;
+    name = d.name;
+    const zoneId = d.zone || null;
+    sub = `${d.desc} (${cell.gx}, ${cell.gz})`;
+    if (cell.svc) {
+      rows.push(['Jalan', cell.svc.roadOk ? 'Tersambung' : 'Belum tersambung', cell.svc.roadOk ? '' : 'bad']);
+      if (d.water) rows.push(['Pipa air', cell.svc.waterOk ? 'Tersambung' : 'Belum tersambung', cell.svc.waterOk ? '' : 'bad']);
+      if (d.power) rows.push(['Kabel listrik', cell.svc.powerOk ? 'Tersambung' : 'Belum tersambung', cell.svc.powerOk ? '' : 'bad']);
+    }
+    if (cell.type === 'watertower') rows.push(['Pipa di sebelah', cell.warn.pipe ? 'Belum ada' : 'Tersambung', cell.warn.pipe ? 'bad' : '']);
+    if (cell.type === 'solar') rows.push(['Kabel di sebelah', cell.warn.cable ? 'Belum ada' : 'Tersambung', cell.warn.cable ? 'bad' : '']);
+    const effNote = cell.svc && (!cell.svc.roadOk || !cell.svc.waterOk || !cell.svc.powerOk) ? ' (50% saat kekurangan)' : '';
+    if (d.income) rows.push(['Pemasukan', `+${Math.round(d.income * (zoneId ? 1 : lv) * stats.eff)} koin/siklus${effNote}`]);
+    if (d.pop) rows.push(['Warga', `+${d.pop * (zoneId ? 1 : lv)}`]);
+    if (d.dataRate) rows.push(['Data', `+${(d.dataRate * (zoneId ? 1 : lv) * stats.eff).toFixed(1)} /siklus`]);
+    if (d.power) rows.push(['Butuh energi', String(d.power * (zoneId ? 1 : lv))]);
+    if (d.water) rows.push(['Butuh air', String(d.water * (zoneId ? 1 : lv))]);
+    if (d.energyCap) rows.push(['Kapasitas energi', `+${d.energyCap * lv}`]);
+    if (d.waterCap) rows.push(['Kapasitas air', `+${d.waterCap * lv}`]);
+    if (d.happyAura) rows.push(['Aura bahagia', `+${d.happyAura * lv}`]);
+    if (d.upgradeable !== false) rows.push(['Level', `<span class="pips">${[1, 2, 3].map(i => `<span class="pip ${i <= lv ? 'on' : ''}"></span>`).join('')}</span>`]);
+    if (zoneId && lv < 3) {
+      const next = ZONE_TIERS[zoneId][lv];
+      const locked = cityLevel < lv + 1;
+      const dcost = zoneUpgradeDataCost(zoneId, lv);
+      up.disabled = locked || coins < next.cost || data < dcost;
+      up.textContent = locked ? `BUTUH NEGARA LEVEL ${lv + 1}` : `UPGRADE KE ${next.name.toUpperCase()} (${next.cost} koin + ${dcost} data)`;
+    } else if (d.upgradeable && lv < 3) {
+      const cost = Math.round((d.cost / 8 + 6) * lv);
+      up.disabled = data < cost;
+      up.textContent = `UPGRADE LEVEL ${lv + 1} (${cost} data)`;
+    } else {
+      up.disabled = true;
+      up.textContent = d.upgradeable === false ? 'TIDAK BISA UPGRADE' : 'LEVEL MAKSIMAL';
+    }
+    if (d.sellable === false) sell.style.display = 'none';
+    else {
+      sell.style.display = '';
+      const refund = zoneId ? Math.floor(zoneSpent(cell) * 0.5) : Math.floor(d.cost * 0.5 * lv);
+      sell.textContent = `JUAL (+${refund} koin)`;
+      if (cell.type === 'zone' || d.zone) sell.disabled = false;
+    }
   }
-  if (d.sellable === false) sell.style.display = 'none';
-  else { sell.style.display = ''; sell.textContent = `JUAL (+${Math.floor(d.cost * 0.5 * lv)} koin)`; }
+  $('ins-name').textContent = name;
+  $('ins-sub').textContent = sub;
+  $('ins-stats').innerHTML = rows.map(([a, b, cls]) => `<div class="stat-line"><span>${a}</span><span class="${cls || ''}">${b}</span></div>`).join('');
 }
 
 function upgradeInspect() {
   if (!inspect) return;
   const cell = cells[idx(inspect.gx, inspect.gz)];
   if (!cell) return;
-  const d = DEFS[cell.type];
-  if (d.upgradeable === false || cell.level >= 3) return;
-  const cost = upgradeCostFor(cell);
-  if (data < cost) { toast('Data belum cukup', 'bad'); errorSound(); return; }
-  data -= cost;
-  cell.level++;
-  cell.group.scale.set(1, 1 + (cell.level - 1) * 0.22, 1);
-  popAnims.push({ group: cell.group, t: 0, level: cell.level, upgrade: true });
-  upgradeSound();
-  toast(`${d.name} naik ke Level ${cell.level}!`, 'good');
-  logLine(`${d.name.toLowerCase()} di-upgrade ke level ${cell.level}`);
+  const d = DEFS[cell.type], lv = cell.level || 1;
+  const zoneId = d.zone || null;
+  if (zoneId) {
+    if (lv >= 3) return;
+    if (cityLevel < lv + 1) { toast(`Butuh kota Level ${lv + 1} untuk upgrade ini`, 'bad'); errorSound(); return; }
+    const next = ZONE_TIERS[zoneId][lv];
+    const dcost = zoneUpgradeDataCost(zoneId, lv);
+    if (coins < next.cost) { toast('Koin belum cukup untuk upgrade', 'bad'); errorSound(); return; }
+    if (data < dcost) { toast(`Data kurang ${Math.ceil(dcost - data)}`, 'bad'); errorSound(); return; }
+    coins -= next.cost; data -= dcost;
+    if (cell.group) { scene.remove(cell.group); animated = animated.filter(a => a.owner !== cell.group); }
+    disposeWarnSprites(cell);
+    const w = cellWorld(cell.gx, cell.gz);
+    const group = buildMesh(next.type);
+    group.position.set(w.x, 0, w.z);
+    group.rotation.y = yawToNearestRoad(cell.gx, cell.gz);
+    scene.add(group);
+    group.scale.setScalar(0.3);
+    popAnims.push({ group, t:0, finalScale:1 });
+    cell.type = next.type; cell.level = lv + 1; cell.group = group; cell.warnSprites = null; cell.warn = {};
+    upgradeSound();
+    toast(`${next.name} siap di lokasi (${cell.gx}, ${cell.gz})`, 'good');
+    logLine(`upgrade: ${next.name}`);
+  } else if (d.upgradeable) {
+    if (lv >= 3) return;
+    const cost = Math.round((d.cost / 8 + 6) * lv);
+    if (data < cost) { toast(`Data kurang ${Math.ceil(cost - data)}`, 'bad'); errorSound(); return; }
+    data -= cost;
+    cell.level = lv + 1;
+    cell.group.scale.set(1, 1 + (cell.level - 1) * 0.22, 1);
+    popAnims.push({ group: cell.group, t:0, finalScale:1, baseScale: cell.group.scale.clone(), upgrade:true });
+    upgradeSound();
+    toast(`${d.name} naik ke Level ${cell.level}`, 'good');
+    logLine(`${d.name.toLowerCase()} di-upgrade ke level ${cell.level}`);
+  } else return;
+  reorientBuildings();
   refreshStats();
   renderInspect();
   saveGame();
@@ -887,44 +1622,213 @@ function sellInspect() {
   if (!inspect) return;
   const cell = cells[idx(inspect.gx, inspect.gz)];
   if (!cell) return;
-  const d = DEFS[cell.type];
-  if (d.sellable === false) return;
-  coins += Math.floor(d.cost * 0.5 * (cell.level || 1));
-  removeBuildingAt(inspect.gx, inspect.gz);
+  let refund = 0, label = '';
+  if (cell.type === 'zone') { refund = Math.floor(ZONES[cell.zone].cost * 0.5); label = ZONES[cell.zone].name; }
+  else if (cell.type === 'road') { refund = 5; label = 'Jalan'; }
+  else if (cell.type === 'pipe' || cell.type === 'cable') { refund = Math.floor(DEFS[cell.type].cost * 0.5); label = DEFS[cell.type].name; }
+  else {
+    const d = DEFS[cell.type]; if (d.sellable === false) return;
+    refund = d.zone ? Math.floor(zoneSpent(cell) * 0.5) : Math.floor(d.cost * 0.5 * (cell.level || 1));
+    label = d.name;
+  }
+  coins += refund;
+  removeCellAt(inspect.gx, inspect.gz);
   inspect = null;
   $('inspect').classList.remove('show');
   coinSound();
-  toast(`${d.name} dijual`, '', 1.2);
-  refreshStats();
-  saveGame();
+  toast(`${label} dijual: +${refund} koin`, '', 1.5);
+  afterGridChange();
 }
 
-function handleTap(clientX, clientY) {
-  if (state !== 'playing') return;
-  const tile = pickTile(clientX, clientY);
-  if (!tile) {
-    if (!tool) { $('inspect').classList.remove('show'); inspect = null; }
-    refreshGhost();
-    return;
-  }
-  hover = tile;
-  if (tool) {
-    tryPlace(tile.gx, tile.gz);
-    refreshGhost();
+// ---------------------------------------------------------------------------
+// First-person character, avatar and graphics quality
+// ---------------------------------------------------------------------------
+let mode = 'build';
+let activeCamera = camera;
+const fpsCamera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.025, 120);
+scene.add(fpsCamera);
+const walk = { x: 0, z: 0, yaw: Math.PI, pitch: -0.04, cycle: 0, moving: false, joyX: 0, joyY: 0 };
+let joyPointer = null, lookDrag = null;
+function updateJoyVisual(dx, dy) { document.getElementById('joy-knob').style.transform = `translate(${dx}px,${dy}px)`; }
+function walkPointerDown(e) {
+  unlockAudio();
+  try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
+  if (e.pointerType === 'mouse') {
+    if (document.pointerLockElement !== renderer.domElement) { try { renderer.domElement.requestPointerLock?.(); } catch {} }
+    lookDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  } else if (e.clientX < innerWidth * 0.5 && !joyPointer) {
+    joyPointer = { id: e.pointerId, ox: e.clientX, oy: e.clientY };
+    document.body.classList.add('touchwalk');
+    updateJoyVisual(0, 0);
   } else {
-    openInspect(tile.gx, tile.gz);
+    lookDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   }
+}
+function walkPointerMove(e) {
+  if (joyPointer && e.pointerId === joyPointer.id) {
+    let dx = e.clientX - joyPointer.ox, dy = e.clientY - joyPointer.oy;
+    const len = Math.hypot(dx, dy), max = 42;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    walk.joyX = dx / max; walk.joyY = dy / max;
+    updateJoyVisual(dx, dy);
+  } else if (lookDrag && e.pointerId === lookDrag.id && document.pointerLockElement !== renderer.domElement) {
+    const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
+    lookDrag.x = e.clientX; lookDrag.y = e.clientY;
+    walk.yaw -= dx * 0.0042;
+    walk.pitch = clamp(walk.pitch - dy * 0.0032, -1.05, 0.9);
+  }
+}
+function walkPointerUp(e) {
+  if (joyPointer && e.pointerId === joyPointer.id) { joyPointer = null; walk.joyX = 0; walk.joyY = 0; updateJoyVisual(0, 0); }
+  if (lookDrag && e.pointerId === lookDrag.id) lookDrag = null;
+}
+document.addEventListener('mousemove', e => {
+  if (mode === 'walk' && state === 'playing' && document.pointerLockElement === renderer.domElement) {
+    walk.yaw -= e.movementX * 0.0025;
+    walk.pitch = clamp(walk.pitch - e.movementY * 0.0025, -1.05, 0.9);
+  }
+});
+const skinMat = std(0xf1c27d), shirtMat = std(0x2a9d8f), pantsMat = std(0x263238), hairMat = std(0x2b1e16), shoeMat = std(0x181818);
+const avatar = new THREE.Group();
+scene.add(avatar);
+const avatarHead = new THREE.Group();
+addBox(avatarHead, 0.14, 0.13, 0.13, skinMat, 0, 0.455, 0);
+addBox(avatarHead, 0.15, 0.055, 0.14, hairMat, 0, 0.523, -0.006);
+addBox(avatarHead, 0.02, 0.02, 0.01, M.dark, -0.035, 0.465, 0.068, false);
+addBox(avatarHead, 0.02, 0.02, 0.01, M.dark, 0.035, 0.465, 0.068, false);
+avatar.add(avatarHead);
+addBox(avatar, 0.18, 0.2, 0.1, shirtMat, 0, 0.305, 0);
+addBox(avatar, 0.17, 0.055, 0.105, pantsMat, 0, 0.203, 0);
+const legL = new THREE.Group(), legR = new THREE.Group();
+for (const [leg, x] of [[legL, -0.048], [legR, 0.048]]) {
+  leg.position.set(x, 0.2, 0); avatar.add(leg);
+  addBox(leg, 0.062, 0.17, 0.068, pantsMat, 0, -0.085, 0);
+  addBox(leg, 0.068, 0.038, 0.085, shoeMat, 0, -0.178, 0.012);
+}
+const armL = new THREE.Group(), armR = new THREE.Group();
+for (const [arm, x] of [[armL, -0.118], [armR, 0.118]]) {
+  arm.position.set(x, 0.4, 0); avatar.add(arm);
+  addBox(arm, 0.05, 0.09, 0.06, shirtMat, 0, -0.045, 0);
+  addBox(arm, 0.043, 0.08, 0.05, skinMat, 0, -0.125, 0);
+}
+
+// first-person hands attached to the FPS camera
+const fpHands = new THREE.Group();
+fpsCamera.add(fpHands);
+for (const side of [-1, 1]) {
+  const g = new THREE.Group();
+  addBox(g, 0.055, 0.055, 0.16, shirtMat, 0, 0, 0.04, false);
+  addBox(g, 0.05, 0.05, 0.085, skinMat, 0, 0, -0.075, false);
+  g.position.set(side * 0.19, -0.165, -0.24);
+  g.rotation.set(-0.2, side * -0.3, side * 0.14);
+  g.scale.setScalar(0.78);
+  fpHands.add(g);
+}
+fpHands.visible = false;
+
+function walkableAt(x, z) {
+  const gx = Math.floor(x + HALF), gz = Math.floor(z + HALF);
+  if (!inGrid(gx, gz) || !land[idx(gx, gz)]) return false;
+  const c = cells[idx(gx, gz)];
+  if (!c) return true;
+  return c.type === 'road' || c.type === 'pipe' || c.type === 'cable' || c.type === 'zone';
+}
+function updateFpsCamera(dt) {
+  const bob = walk.moving ? Math.sin(walk.cycle * 2) * 0.012 : 0;
+  fpsCamera.position.set(walk.x, 0.52 + bob, walk.z);
+  const cp = Math.cos(walk.pitch);
+  const dirX = Math.sin(walk.yaw) * cp, dirY = Math.sin(walk.pitch), dirZ = Math.cos(walk.yaw) * cp;
+  fpsCamera.lookAt(walk.x + dirX, 0.52 + bob + dirY, walk.z + dirZ);
+  avatar.position.set(walk.x, 0, walk.z);
+  avatar.rotation.y = walk.yaw;
+  const swing = walk.moving ? Math.sin(walk.cycle) * 0.55 : 0;
+  legL.rotation.x = swing; legR.rotation.x = -swing;
+  armL.rotation.x = -swing * 0.6; armR.rotation.x = swing * 0.6;
+  fpHands.position.y = Math.sin(walk.cycle * 2) * 0.006;
+}
+function updateWalk(dt) {
+  const k = keys;
+  let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - walk.joyY;
+  let r = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + walk.joyX;
+  const len = Math.hypot(f, r);
+  if (len > 1) { f /= len; r /= len; }
+  const moving = Math.hypot(f, r) > 0.06;
+  walk.moving = moving;
+  if (moving) {
+    const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? 2.5 : 1.65;
+    const fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw);
+    const rx = Math.cos(walk.yaw), rz = -Math.sin(walk.yaw);
+    const mx = (fx * f + rx * r) * speed * dt, mz = (fz * f + rz * r) * speed * dt;
+    const nx = walk.x + mx, nz = walk.z + mz;
+    if (walkableAt(nx, walk.z)) walk.x = nx;
+    if (walkableAt(walk.x, nz)) walk.z = nz;
+    walk.cycle += dt * speed * 5;
+  }
+  updateFpsCamera(dt);
+}
+function enterWalk() {
+  if (state !== 'playing' || mode === 'walk') return;
+  const [ax, az] = currentIsland.anchor;
+  if (!walkableAt(walk.x, walk.z)) { walk.x = ax - HALF + 0.5; walk.z = az - HALF + 0.5; walk.yaw = 0; }
+  mode = 'walk'; activeCamera = fpsCamera;
+  document.body.classList.add('walking');
+  avatarHead.visible = false; fpHands.visible = true;
+  fpsCamera.aspect = innerWidth / innerHeight; fpsCamera.updateProjectionMatrix();
+  try { renderer.domElement.requestPointerLock?.(); } catch {}
+  updateFpsCamera(0); clickSound();
+}
+function exitWalk() {
+  if (mode !== 'walk') return;
+  mode = 'build'; activeCamera = camera;
+  document.body.classList.remove('walking');
+  if (document.pointerLockElement === renderer.domElement) { try { document.exitPointerLock?.(); } catch {} }
+  avatarHead.visible = true; fpHands.visible = false;
+  joyPointer = null; lookDrag = null; walk.joyX = 0; walk.joyY = 0;
+  document.getElementById('joy-knob').style.transform = 'translate(0,0)';
+  camDirty = true; updateCamera(); updateAvatarBuild(); clickSound();
+}
+function updateAvatarBuild() {
+  avatar.position.set(walk.x, 0, walk.z);
+  avatar.rotation.y = walk.yaw;
+}
+
+let quality = 'sedang';
+try { const q = localStorage.getItem('leotown-quality'); if (['rendah', 'sedang', 'tinggi'].includes(q)) quality = q; } catch {}
+function pixelCap() { return quality === 'rendah' ? 1 : quality === 'sedang' ? 1.5 : 2; }
+function updateQualityUI() {
+  $('quality-label').textContent = quality.toUpperCase();
+  document.querySelectorAll('#quality-row .seg').forEach(b => {
+    const on = b.dataset.q === quality;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function applyQuality() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, pixelCap()));
+  const shadows = quality !== 'rendah';
+  renderer.shadowMap.enabled = shadows;
+  sun.castShadow = shadows;
+  const size = quality === 'tinggi' ? 2048 : 1024;
+  if (sun.shadow.mapSize.x !== size) {
+    sun.shadow.mapSize.set(size, size);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  motes.visible = quality !== 'rendah';
+  scene.fog.near = quality === 'rendah' ? 24 : 34;
+  scene.fog.far = quality === 'rendah' ? 52 : 72;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.setSize(innerWidth, innerHeight);
+  if (mode !== 'walk') { camDirty = true; updateCamera(); }
+  updateQualityUI();
 }
 
 // ---------------------------------------------------------------------------
-// Camera & controls
+// Input & camera
 // ---------------------------------------------------------------------------
-let camAngle = Math.PI / 4;
-let camZoom = 1;
+let camAngle = Math.PI / 4, camZoom = 1;
 const camTarget = new THREE.Vector3(0, 0, 0);
 let camDirty = true;
 const ELEV = 0.72, CAM_DIST = 40;
-
 function updateCamera() {
   const aspect = innerWidth / innerHeight;
   const horiz = Math.cos(ELEV) * CAM_DIST, y = Math.sin(ELEV) * CAM_DIST;
@@ -933,120 +1837,120 @@ function updateCamera() {
   let viewH = 16.5 / camZoom;
   if (aspect < 1) viewH *= 1.18;
   const viewW = viewH * aspect;
+  // center the playfield in the space left between the HUD and the dock
+  const hudEl = $('hud'), dockEl = $('dock');
+  const uiTop = (hudEl ? hudEl.offsetHeight : 64) + 10;
+  const uiBottom = (dockEl ? dockEl.offsetHeight : 130) + 4;
+  const freeCenter = (uiTop + (innerHeight - uiBottom)) / 2;
+  const shift = ((freeCenter - innerHeight / 2) / innerHeight) * viewH;
   camera.left = -viewW / 2; camera.right = viewW / 2;
-  camera.top = viewH / 2; camera.bottom = -viewH / 2;
+  camera.top = viewH / 2 + shift; camera.bottom = -viewH / 2 + shift;
   camera.updateProjectionMatrix();
   camDirty = false;
 }
-function clampTarget() {
-  camTarget.x = clamp(camTarget.x, -11, 11);
-  camTarget.z = clamp(camTarget.z, -11, 11);
+function clampTarget() { camTarget.x = clamp(camTarget.x, -11, 11); camTarget.z = clamp(camTarget.z, -11, 11); }
+function resetCamera(forTitle = false) {
+  camTarget.set(0, 0, 0); camAngle = Math.PI / 4;
+  if (innerWidth < innerHeight) camZoom = forTitle ? 0.62 : 1.35;
+  else camZoom = forTitle ? 0.78 : 1.8;
+  camDirty = true; updateCamera();
 }
-
-// pointer state
 const activePointers = new Map();
-let drag = null; // { x, y, moved, startTime, panning }
-let pinchStart = null;
+let drag = null, pinchStart = null;
 
 renderer.domElement.addEventListener('pointerdown', e => {
+  if (mode === 'walk') { walkPointerDown(e); return; }
   unlockAudio();
   try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activePointers.size === 1) {
-    drag = { x: e.clientX, y: e.clientY, moved: false, startTime: performance.now(), panning: false };
-  } else if (activePointers.size === 2) {
+  activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (activePointers.size === 1) drag = { x:e.clientX, y:e.clientY, ox:e.clientX, oy:e.clientY, moved:false, startTime:performance.now() };
+  else if (activePointers.size === 2) {
     drag = null;
     const pts = [...activePointers.values()];
-    pinchStart = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom: camZoom };
+    pinchStart = { dist:Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom:camZoom };
   }
 });
-
 renderer.domElement.addEventListener('pointermove', e => {
-  if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
+  if (mode === 'walk') { walkPointerMove(e); return; }
+  if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (activePointers.size === 2 && pinchStart) {
     const pts = [...activePointers.values()];
     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     camZoom = clamp(pinchStart.zoom * (dist / Math.max(1, pinchStart.dist)), 0.4, 2.6);
-    camDirty = true;
-    return;
+    camDirty = true; return;
   }
-
   if (drag && activePointers.size === 1) {
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    const totalMove = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
-    if (!drag.moved && Math.hypot(e.clientX - (drag.startX ?? drag.x), e.clientY - (drag.startY ?? drag.y)) < 1) {
-      drag.startX = drag.x; drag.startY = drag.y;
-    }
-    // track total movement from initial press
-    if (!drag.ox) { drag.ox = drag.x; drag.oy = drag.y; }
     if (Math.hypot(e.clientX - drag.ox, e.clientY - drag.oy) > 7) drag.moved = true;
     if (drag.moved) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       const scale = (16.5 / camZoom) / innerHeight;
       const fx = Math.sin(camAngle), fz = Math.cos(camAngle);
       const rx = Math.cos(camAngle), rz = -Math.sin(camAngle);
-      camTarget.x -= rx * dx * scale;
-      camTarget.z -= rz * dx * scale;
-      camTarget.x += fx * dy * scale;
-      camTarget.z += fz * dy * scale;
-      clampTarget();
-      camDirty = true;
+      camTarget.x -= rx * dx * scale; camTarget.z -= rz * dx * scale;
+      camTarget.x += fx * dy * scale; camTarget.z += fz * dy * scale;
+      clampTarget(); camDirty = true;
       drag.x = e.clientX; drag.y = e.clientY;
     }
   }
-
   if (e.pointerType === 'mouse' && state === 'playing' && activePointers.size === 0) {
     const tile = pickTile(e.clientX, e.clientY);
-    if (tile) { hover = tile; refreshGhost(); }
-    else { hover.gx = -1; hover.gz = -1; refreshGhost(); }
+    if (tile) hover = tile; else { hover.gx = -1; hover.gz = -1; }
+    refreshGhost();
   }
 });
-
 function endPointer(e) {
+  if (mode === 'walk') { walkPointerUp(e); return; }
   if (!activePointers.has(e.pointerId)) return;
   activePointers.delete(e.pointerId);
   if (activePointers.size < 2) pinchStart = null;
   if (drag && activePointers.size === 0) {
-    const quick = performance.now() - drag.startTime < 400;
+    const quick = performance.now() - drag.startTime < 420;
     if (!drag.moved && quick) handleTap(e.clientX, e.clientY);
     drag = null;
   }
 }
 renderer.domElement.addEventListener('pointerup', endPointer);
-renderer.domElement.addEventListener('pointercancel', e => { activePointers.delete(e.pointerId); pinchStart = null; drag = null; });
-renderer.domElement.addEventListener('pointerleave', e => {
-  if (e.pointerType === 'mouse' && activePointers.size === 0) { hover.gx = -1; hover.gz = -1; refreshGhost(); }
+renderer.domElement.addEventListener('pointercancel', e => {
+  if (mode === 'walk') { joyPointer = null; lookDrag = null; walk.joyX = 0; walk.joyY = 0; updateJoyVisual(0, 0); return; }
+  activePointers.delete(e.pointerId); pinchStart = null; drag = null;
 });
-
-renderer.domElement.addEventListener('wheel', e => {
-  e.preventDefault();
-  camZoom = clamp(camZoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.4, 2.6);
-  camDirty = true;
-}, { passive: false });
+renderer.domElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && activePointers.size === 0) { hover.gx = -1; hover.gz = -1; refreshGhost(); } });
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); camZoom = clamp(camZoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.4, 2.6); camDirty = true; }, { passive:false });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+function handleTap(clientX, clientY) {
+  if (state !== 'playing') return;
+  const tile = pickTile(clientX, clientY);
+  if (!tile) { if (!tool) { $('inspect').classList.remove('show'); inspect = null; } refreshGhost(); return; }
+  hover = tile;
+  if (tool) { tryPlace(tile.gx, tile.gz); refreshGhost(); }
+  else openInspect(tile.gx, tile.gz);
+}
 
 $('btn-rot').addEventListener('click', () => { camAngle += Math.PI / 2; camDirty = true; clickSound(); });
 $('btn-zin').addEventListener('click', () => { camZoom = clamp(camZoom * 1.2, 0.4, 2.6); camDirty = true; clickSound(); });
 $('btn-zout').addEventListener('click', () => { camZoom = clamp(camZoom / 1.2, 0.4, 2.6); camDirty = true; clickSound(); });
 
-// keyboard
 const keys = new Set();
 addEventListener('keydown', e => {
   const code = e.code;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Escape', 'KeyP', 'KeyQ', 'KeyE'].includes(code)) e.preventDefault();
   if (e.repeat) return;
-  keys.add(code);
-  unlockAudio();
-  if (state === 'title' || state === 'menu') {
-    if (code === 'Space' || code === 'Enter') {
-      if (state === 'title') startNewGame();
-    }
+  keys.add(code); unlockAudio();
+  if (state === 'title' || state === 'paused') {
+    if (code === 'Space' || code === 'Enter') { if (state === 'title') openIslandPicker(); else resumeGame(); }
+    if (code === 'Escape' && state === 'paused') resumeGame();
     return;
   }
   if (state !== 'playing') return;
+  if (mode === 'walk') {
+    if (code === 'Escape') { exitWalk(); return; }
+    if (code === 'KeyP') { openMenu(); return; }
+    return;
+  }
   if (code === 'Escape') {
-    if (tool) { tool = null; refreshDock(); refreshGhost(); clickSound(); }
-    else if ($('inspect').classList.contains('show')) { $('inspect').classList.remove('show'); inspect = null; }
+    if ($('inspect').classList.contains('show')) { $('inspect').classList.remove('show'); inspect = null; }
+    else if (tool) { tool = null; refreshDock(); refreshGhost(); clickSound(); }
     else openMenu();
     return;
   }
@@ -1057,13 +1961,13 @@ addEventListener('keydown', e => {
   if (code === 'Minus' || code === 'NumpadSubtract') { camZoom = clamp(camZoom / 1.15, 0.4, 2.6); camDirty = true; return; }
   if (code.startsWith('Digit')) {
     const n = parseInt(code.slice(5), 10);
-    if (n >= 1 && n <= BUILD_ORDER.length) {
-      const type = BUILD_ORDER[n - 1];
-      const d = DEFS[type];
-      if ((d.unlockLevel || 1) > cityLevel) { toast(`${d.name} butuh Level ${d.unlockLevel}`, 'bad'); errorSound(); return; }
+    if (n >= 1 && n <= TOOL_ORDER.length) {
+      const type = TOOL_ORDER[n - 1];
+      const tabDef = TAB_DEFS.find(t => t.tools.includes(type));
+      if (tabDef) { activeTab = tabDef.id; renderTabs(); }
       tool = tool === type ? null : type;
       inspect = null; $('inspect').classList.remove('show');
-      refreshDock(); refreshGhost(); clickSound();
+      refreshCards(); refreshGhost(); clickSound();
     }
   }
 });
@@ -1071,138 +1975,112 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 // ---------------------------------------------------------------------------
-// Save / load
-// ---------------------------------------------------------------------------
-const SAVE_KEY = 'kodekota-save-v1';
-function saveGame() {
-  if (state !== 'playing') return;
-  try {
-    const grid = cells.map(c => c ? { t: c.type, l: c.level || 1 } : null);
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, coins, data, cityLevel, objectiveIndex, happyBoost, grid }));
-  } catch {}
-}
-function hasSave() {
-  try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; }
-}
-function loadGame() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (!raw || raw.v !== 1 || !Array.isArray(raw.grid) || raw.grid.length !== GRID * GRID) return false;
-    clearAll();
-    coins = Number(raw.coins) || START_COINS;
-    data = Number(raw.data) || START_DATA;
-    cityLevel = clamp(Number(raw.cityLevel) || 1, 1, 3);
-    objectiveIndex = clamp(Number(raw.objectiveIndex) || 0, 0, OBJECTIVES.length);
-    happyBoost = Number(raw.happyBoost) || 0;
-    for (let gz = 0; gz < GRID; gz++) {
-      for (let gx = 0; gx < GRID; gx++) {
-        const item = raw.grid[idx(gx, gz)];
-        if (!item || !DEFS[item.t]) continue;
-        addBuildingAt(gx, gz, item.t, clamp(Number(item.l) || 1, 1, 3), false);
-      }
-    }
-    return true;
-  } catch { return false; }
-}
-function clearAll() {
-  for (let i = 0; i < cells.length; i++) {
-    if (cells[i]) { scene.remove(cells[i].group); cells[i] = null; }
-  }
-  animated.length = 0;
-  popAnims.length = 0;
-  // re-collect animated objects from rebuilt meshes happens via addBuildingAt; clear stale animated entries
-  animated.length = 0;
-  // re-register animated existing meshes
-  for (const cell of cells) if (cell) registerAnimated(cell.group);
-}
-// animated entries are registered during buildMesh; after clearAll we rebuild and they re-register
-const _pushAnimated = animated.push.bind(animated);
-
-function initNewCity() {
-  clearAll();
-  coins = START_COINS; data = START_DATA;
-  cityLevel = 1; objectiveIndex = 0; happyBoost = 0;
-  tool = null; inspect = null;
-  addBuildingAt(10, 10, 'hall', 1, false);
-  for (const [x, z] of [[10, 9], [10, 11], [9, 10], [11, 10], [10, 8], [10, 12], [8, 10], [12, 10]]) addBuildingAt(x, z, 'road', 1, false);
-  refreshStats();
-  saveGame();
-}
-
-// ---------------------------------------------------------------------------
-// Screens
+// Screens & init
 // ---------------------------------------------------------------------------
 function openMenu() {
   state = 'paused';
   $('menu').classList.add('show');
   $('btn-sound').textContent = `SUARA: ${muted ? 'OFF' : 'ON'}`;
-  saveGame();
+  if (document.pointerLockElement === renderer.domElement) { try { document.exitPointerLock?.(); } catch {} }
+  renderHistory(); updateQualityUI();
 }
-function resumeGame() {
-  state = 'playing';
-  $('menu').classList.remove('show');
-  clickSound();
+function resumeGame() { state = 'playing'; $('menu').classList.remove('show'); clickSound(); }
+
+function initNewCity() {
+  clearAll();
+  coins = START_COINS; data = START_DATA; cityLevel = 1; objectiveIndex = 0; happyBoost = 0;
+  tool = null; inspect = null; activeTab = 'jaringan';
+  const [ax, az] = currentIsland.anchor;
+  // 5x5 starter crossroad on the island core, Balai Kota sits on the corner block
+  for (let z = az - 2; z <= az + 2; z++) createCell(ax, z, 'road', {});
+  for (let x = ax - 2; x <= ax + 2; x++) { if (x !== ax) createCell(x, az, 'road', {}); }
+  createCell(ax - 1, az - 1, 'hall', { level:1 });
+  createCell(ax - 1, az - 2, 'watertower', { level:1 });
+  createCell(ax + 1, az - 2, 'solar', { level:1 });
+  for (const [x, z] of [[ax, az - 2], [ax, az - 1], [ax, az], [ax - 1, az], [ax - 2, az]]) {
+    const c = cells[idx(x, z)]; if (!c) continue;
+    c.pipe = true; c.cable = true;
+    if (c.group.userData.pipeMesh) c.group.userData.pipeMesh.visible = true;
+    if (c.group.userData.cableMesh) c.group.userData.cableMesh.visible = true;
+  }
+  createCell(ax - 2, az - 1, 'house', { zone:'r', level:1 });
+  // place the 3D character at the central crossroad
+  walk.x = ax - HALF + 0.5; walk.z = az - HALF + 0.5; walk.yaw = 0; walk.pitch = -0.02;
+  reorientBuildings();
+  refreshStats();
 }
-function startNewGame() {
+function startNewGame(islandId) {
   unlockAudio();
+  if (islandId) setIsland(islandId);
   try { localStorage.removeItem(SAVE_KEY); } catch {}
+  mode = 'build'; activeCamera = camera; document.body.classList.remove('walking');
+  avatarHead.visible = true; fpHands.visible = false;
   initNewCity();
-  resetCamera();
+  resetCamera(false);
   state = 'playing';
-  $('title').classList.remove('show');
-  $('menu').classList.remove('show');
+  $('title').classList.remove('show'); $('menu').classList.remove('show'); $('island').classList.remove('show');
   refreshDock();
-  logLine('sistem kota online');
-  logLine('mulai bangun kota kode kamu');
+  history.length = 0;
+  logLine(`negara LeoTown di ${currentIsland.name} dimulai`);
+  logLine('pipa dan kabel sudah aktif di jalan dekat balai kota');
   buildSound(true);
+  saveGame();
 }
 function continueGame() {
   unlockAudio();
   if (!loadGame()) { startNewGame(); return; }
-  resetCamera();
+  mode = 'build'; activeCamera = camera;
+  document.body.classList.remove('walking');
+  avatarHead.visible = true; fpHands.visible = false;
+  resetCamera(false);
   state = 'playing';
   $('title').classList.remove('show');
-  refreshDock();
-  refreshStats();
-  logLine('save dimuat');
+  refreshStats(); refreshDock();
+  logLine('save kota dimuat');
 }
-function resetCamera(forTitle = false) {
-  camTarget.set(0, 0, 0);
-  camAngle = Math.PI / 4;
-  if (innerWidth < innerHeight) camZoom = forTitle ? 0.62 : 1.1;
-  else camZoom = forTitle ? 0.78 : 1.3;
-  camDirty = true;
-  updateCamera();
+function renderIslandCards() {
+  const box = $('island-grid');
+  box.innerHTML = '';
+  for (const [id, def] of Object.entries(ISLANDS)) {
+    const b = document.createElement('button');
+    b.className = 'island-card';
+    b.setAttribute('aria-label', `Mulai negara di ${def.name}. ${def.bonus}`);
+    b.innerHTML = `${islandPreviewSvg(id)}<span><span class="ic-name">${def.name}</span><span class="ic-bonus">${def.bonus}</span></span>`;
+    b.addEventListener('click', () => { clickSound(); startNewGame(id); });
+    box.appendChild(b);
+  }
 }
-
-// popAnims triggered by rebuilding mesh; we didn't track animated on rebuild. simple re-register:
-function registerAnimated(group) {
-  // Animated objects are already referenced in animated[] when built; this is a no-op placeholder for reloads.
+function openIslandPicker() {
+  renderIslandCards();
+  $('island').classList.add('show');
+  clickSound();
 }
-
-// ---------------------------------------------------------------------------
-// Button listeners
-// ---------------------------------------------------------------------------
-$('btn-start').addEventListener('click', startNewGame);
+$('btn-start').addEventListener('click', openIslandPicker);
+$('btn-island-back').addEventListener('click', () => { $('island').classList.remove('show'); clickSound(); });
 $('btn-continue').addEventListener('click', continueGame);
+$('btn-walk').addEventListener('click', enterWalk);
+$('btn-walk-exit').addEventListener('click', exitWalk);
+document.querySelectorAll('#quality-row .seg').forEach(b => {
+  b.addEventListener('click', () => {
+    quality = b.dataset.q;
+    try { localStorage.setItem('leotown-quality', quality); } catch {}
+    applyQuality(); clickSound();
+  });
+});
 $('btn-resume').addEventListener('click', resumeGame);
 $('btn-reset').addEventListener('click', () => {
+  if (mode === 'walk') exitWalk();
   try { localStorage.removeItem(SAVE_KEY); } catch {}
-  initNewCity();
-  resetCamera();
-  state = 'playing';
-  $('menu').classList.remove('show');
-  refreshDock();
-  toast('Kota direset', '', 1.4);
-  clickSound();
+  initNewCity(); resetCamera(false);
+  state = 'playing'; $('menu').classList.remove('show');
+  refreshDock(); toast('Kota direset', '', 1.4); clickSound();
 });
 $('btn-title').addEventListener('click', () => {
   saveGame();
+  if (mode === 'walk') exitWalk();
   state = 'title';
-  $('menu').classList.remove('show');
-  $('title').classList.add('show');
-  $('btn-continue').style.display = hasSave() ? '' : 'none';
-  clickSound();
+  $('menu').classList.remove('show'); $('title').classList.add('show');
+  $('btn-continue').style.display = hasSave() ? '' : 'none'; clickSound();
 });
 $('btn-sound').addEventListener('click', () => {
   muted = !muted;
@@ -1214,31 +2092,30 @@ $('btn-menu').addEventListener('click', () => { if (state === 'playing') openMen
 $('ins-close').addEventListener('click', () => { $('inspect').classList.remove('show'); inspect = null; clickSound(); });
 $('ins-upgrade').addEventListener('click', upgradeInspect);
 $('ins-sell').addEventListener('click', sellInspect);
-$('inspect').addEventListener('pointerdown', e => {
-  if (e.target === $('inspect')) { $('inspect').classList.remove('show'); inspect = null; }
-});
-
+$('inspect').addEventListener('pointerdown', e => { if (e.target === $('inspect')) { $('inspect').classList.remove('show'); inspect = null; } });
+function syncDockHeight() {
+  const h = $('dock').offsetHeight;
+  if (h > 0) document.documentElement.style.setProperty('--dock-h', `${h}px`);
+  camDirty = true;
+  updateCamera();
+}
 window.addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, pixelCap()));
+  fpsCamera.aspect = innerWidth / innerHeight;
+  fpsCamera.updateProjectionMatrix();
   camDirty = true;
+  updateCamera();
+  syncDockHeight();
 });
 
 // ---------------------------------------------------------------------------
-// Visual update & main loop
+// Visuals & loop
 // ---------------------------------------------------------------------------
-let clock = new THREE.Clock();
-let elapsed = 0;
-
+const clock = new THREE.Clock();
 function updateVisuals(dt) {
   elapsed += dt;
-
-  if (state === 'title') {
-    camAngle += dt * 0.12;
-    camDirty = true;
-  }
-
-  // keyboard pan
+  if (state === 'title') { camAngle += dt * 0.12; camDirty = true; }
   if (state === 'playing' && keys.size) {
     const panSpeed = 7 / camZoom;
     const fx = Math.sin(camAngle), fz = Math.cos(camAngle);
@@ -1250,96 +2127,102 @@ function updateVisuals(dt) {
     if (keys.has('KeyA') || keys.has('ArrowLeft')) { dx -= rx; dz -= rz; }
     if (dx || dz) { camTarget.x += dx * panSpeed * dt; camTarget.z += dz * panSpeed * dt; clampTarget(); camDirty = true; }
   }
-
-  // building pop/upgrade animations
   for (let i = popAnims.length - 1; i >= 0; i--) {
     const a = popAnims[i];
     a.t += dt * (a.upgrade ? 5 : 4);
-    if (a.t >= 1) {
-      a.group.scale.set(1, 1 + (a.level - 1) * 0.22, 1);
-      popAnims.splice(i, 1);
-    } else {
+    const base = a.baseScale || new THREE.Vector3(1, 1, 1);
+    if (a.t >= 1) { a.group.scale.copy(base); popAnims.splice(i, 1); }
+    else {
       const k = a.t;
-      const overshoot = a.upgrade ? 1 + Math.sin(k * Math.PI) * 0.15 : 0.25 + 0.75 * (1 + Math.sin((k - 0.5) * Math.PI) * 0.5) ;
-      const sy = (1 + (a.level - 1) * 0.22) * overshoot;
-      const sxz = a.upgrade ? 1 : overshoot;
-      a.group.scale.set(sxz, sy, sxz);
+      const over = 1 + Math.sin(k * Math.PI) * 0.12;
+      const pop = 0.3 + 0.7 * over;
+      if (a.upgrade) a.group.scale.set(base.x, base.y * over, base.z);
+      else a.group.scale.set(pop, pop, pop);
     }
   }
-
-  // animated small things
   for (const a of animated) {
-    if (!a.obj) continue;
+    if (!a.obj || !a.obj.parent) continue;
     if (a.kind === 'spin') a.obj.rotation.z += dt * (a.speed || 1);
     else if (a.kind === 'pulse') {
       if (!a.base) a.base = a.obj.scale.clone();
-      const s = 0.85 + Math.sin(elapsed * 3.2 + (a.phase || 0)) * 0.15;
-      a.obj.scale.copy(a.base).multiplyScalar(s);
-    } else if (a.kind === 'blink') {
-      a.obj.visible = Math.sin(elapsed * 4 + (a.phase || 0)) > 0;
-    }
+      a.obj.scale.copy(a.base).multiplyScalar(0.88 + Math.sin(elapsed * 3.2 + (a.phase || 0)) * 0.12);
+    } else if (a.kind === 'blink') a.obj.visible = Math.sin(elapsed * 4 + (a.phase || 0)) > -0.2;
   }
-
-  // motes drift
+  for (const w of activeWarnings) {
+    w.sp.position.set(w.x, w.baseY + Math.sin(elapsed * 2.8 + w.phase) * 0.05, w.z);
+    const p = 1 + Math.sin(elapsed * 3.4 + w.phase) * 0.03;
+    w.sp.scale.set(1.12 * p, 0.36 * p, 1);
+  }
   motes.rotation.y += dt * 0.03;
   motes.position.y = Math.sin(elapsed * 0.6) * 0.25;
-
-  // happy boost decay
+  waterTex.offset.x = elapsed * 0.006;
+  waterTex.offset.y = Math.sin(elapsed * 0.18) * 0.02;
+  if (state === 'playing' && mode === 'walk') updateWalk(dt);
+  else if (mode !== 'walk') updateAvatarBuild();
   if (state === 'playing' && happyBoost !== 0) {
     happyBoost *= Math.exp(-dt * 0.15);
     if (Math.abs(happyBoost) < 0.05) happyBoost = 0;
   }
-
-  if (toastTimer > 0) {
-    toastTimer -= dt;
-    if (toastTimer <= 0) $('toast').className = '';
-  }
-
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').className = ''; }
   if (camDirty) updateCamera();
 }
-
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
-
   if (state === 'playing') {
-    tickAcc += dt;
-    eventTimer -= dt;
-    while (tickAcc >= 2) {
-      tickAcc -= 2;
-      gameTick();
-    }
-    if (eventTimer <= 0) {
-      eventTimer = 28 + Math.random() * 14;
-      triggerEvent();
-    }
+    tickAcc += dt; eventTimer -= dt;
+    while (tickAcc >= 2) { tickAcc -= 2; gameTick(); }
+    if (eventTimer <= 0) { eventTimer = 28 + Math.random() * 14; triggerEvent(); }
   }
-
   updateVisuals(dt);
-  renderer.render(scene, camera);
+  activeCamera = mode === 'walk' ? fpsCamera : camera;
+  renderer.render(scene, activeCamera);
 }
 
-// Small hook for automated checks (not shown in the UI).
+// Hook for automated checks and debugging (not shown in UI).
 window.__kodekota = {
-  place: (gx, gz, type) => { if (state !== 'playing') return false; tool = type; const ok = !!canPlace(type, gx, gz); tryPlace(gx, gz); refreshGhost(); return ok; },
-  select: type => { tool = type; inspect = null; $('inspect').classList.remove('show'); refreshDock(); refreshGhost(); },
-  inspect: (gx, gz) => openInspect(gx, gz),
+  place: (gx, gz, type) => {
+    if (state !== 'playing') return false;
+    const prev = tool; tool = type;
+    const ok = canPlace(type, gx, gz);
+    tryPlace(gx, gz);
+    tool = prev === type ? prev : prev;
+    refreshGhost();
+    return ok;
+  },
+  select: type => { tool = type; if (type) { const td = TAB_DEFS.find(t => t.tools.includes(type)); if (td) activeTab = td.id; } inspect = null; $('inspect').classList.remove('show'); refreshDock(); refreshGhost(); },
+  inspectTile: (gx, gz) => openInspect(gx, gz),
   upgrade: () => upgradeInspect(),
   sell: () => sellInspect(),
-  tick: () => { if (state === 'playing') gameTick(); },
-  snapshot: () => ({ state, coins: Math.floor(coins), data: Math.floor(data), cityLevel, objectiveIndex, tool, stats: { ...stats }, filled: cells.filter(Boolean).length }),
+  newGame: id => startNewGame(id),
+  enterWalk, exitWalk,
+  islands: () => Object.keys(ISLANDS),
+  tick: (n = 1) => { if (state !== 'playing') return null; for (let i = 0; i < n; i++) gameTick(); return { ...window.__kodekota.snapshot() }; },
+  cellInfo: (gx, gz) => { const c = cells[idx(gx, gz)]; if (!c) return null; return { type:c.type, zone:c.zone, level:c.level, age:c.age, pipe:c.pipe, cable:c.cable, yaw:+c.group.rotation.y.toFixed(3), warn:{ ...c.warn }, svc:c.svc ? { ...c.svc } : null }; },
+  snapshot: () => ({
+    state, coins:Math.floor(coins), data:Math.floor(data), cityLevel, objectiveIndex, tool, activeTab,
+    mode, island:currentIslandId, walk:{ x:+walk.x.toFixed(2), z:+walk.z.toFixed(2), yaw:+walk.yaw.toFixed(2) }, quality,
+    stats:{ ...stats }, filled:cells.filter(Boolean).length,
+    waterNet:waterNet.size, powerNet:powerNet.size,
+    warnings:{ road:activeWarnings.filter(w => w.sp.visible && w.sp.material.map === warnTex.road).length },
+  }),
 };
 
-// ---------------------------------------------------------------------------
-// Init
-// ---------------------------------------------------------------------------
 if (hasSave()) $('btn-continue').style.display = '';
+setIsland(currentIslandId);
 initNewCity();
 state = 'title';
 $('title').classList.add('show');
 refreshDock();
+syncDockHeight();
 resetCamera(true);
 refreshStats();
+applyQuality();
+updateAvatarBuild();
 renderer.setAnimationLoop(frame);
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(syncDockHeight);
+  ro.observe($('dock')); ro.observe($('hud'));
+}
 })();
 </script>
 </body>

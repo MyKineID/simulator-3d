@@ -32,20 +32,22 @@ jobs:
           cp index.html three.min.js android/app/src/main/assets/
           cp assets/fonts/* android/app/src/main/assets/assets/fonts/
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleRelease
 
-      - name: Name APK
+      - name: Verify and name APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/KodeKota-3D-${GITHUB_RUN_NUMBER}.apk"
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist/LeoTown.apk
           ls -lh dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KodeKota-3D-apk
-          path: dist/*.apk
+          name: LeoTown-apk
+          path: dist/LeoTown.apk
           retention-days: 30
 
       - name: Upload to rolling release
@@ -54,5 +56,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create latest --repo "$GITHUB_REPOSITORY" --title "Latest APK" --notes "Build otomatis dari branch main."
-          gh release upload latest dist/*.apk --repo "$GITHUB_REPOSITORY" --clobber
+            gh release create latest --repo "$GITHUB_REPOSITORY" --title "LeoTown" --notes "APK rilis terbaru dari branch main."
+          for asset in $(gh release view latest --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+            case "$asset" in *.apk) gh release delete-asset latest "$asset" --repo "$GITHUB_REPOSITORY" -y ;; esac
+          done
+          gh release upload latest dist/LeoTown.apk --repo "$GITHUB_REPOSITORY" --clobber
