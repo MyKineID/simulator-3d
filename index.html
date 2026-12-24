@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LeoTown</title>
+<link rel="icon" href="data:,">
 <meta name="description" content="LeoTown: bangun negara dari pulau-pulau Indonesia, kelola zona, jalan, pipa, listrik, lalu jelajahi dari sudut mata karakter 3D.">
 <style>
   @font-face { font-family:'OreSeven'; src:url('assets/fonts/minecraft-seven.ttf') format('truetype'); font-display:swap; }
@@ -46,18 +47,19 @@
   #res-row { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
   .brand { font-family:var(--font-head); font-size:18px; letter-spacing:.8px; color:var(--lime); margin-right:3px; }
   .chip { display:flex; align-items:center; gap:5px; background:var(--panel); border:2px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); padding:4px 8px; min-height:32px; }
-  .chip .ico { width:14px; height:14px; flex:none; }
+  .chip .ico { width:18px; height:18px; flex:none; display:block; }
+  .chip .ico svg { width:100%; height:100%; display:block; }
   .chip .val { font-size:14px; font-weight:600; color:#fff; font-variant-numeric:tabular-nums; }
   .chip .lbl { font-size:10px; color:var(--muted); letter-spacing:.2px; }
   .chip.bad .val { color:#ffb3b3; }
   .chip.good .val { color:#7fff1f; }
-  #goal { align-self:flex-start; max-width:min(96vw, 620px); display:flex; align-items:center; gap:7px; padding:4px 9px; min-height:28px; }
+  #goal { align-self:flex-start; max-width:100%; display:flex; align-items:center; gap:7px; padding:4px 9px; min-height:28px; }
   #goal .tag { color:var(--gold); font-size:11px; font-weight:600; white-space:nowrap; }
   #goal .txt { font-size:12px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #goal .rw { font-size:11px; color:var(--lime); white-space:nowrap; }
 
   #side-btns { position:fixed; right:calc(var(--sR) + 8px); bottom:calc(var(--dock-h, 142px) + var(--sB) + 8px); display:grid; grid-template-columns:repeat(2, 44px); gap:6px; z-index:22; }
-  #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:10px; }
+  #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:11px; }
 
   /* Dock */
   #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:6px calc(var(--sR) + 8px) calc(var(--sB) + 8px) calc(var(--sL) + 8px); }
@@ -71,7 +73,7 @@
   .card { flex:none; width:104px; min-height:88px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
   .card:hover { background:#48494a; }
   .card.selected { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #1d4d13, 0 0 0 2px var(--lime); }
-  .card svg, .card .swatch { width:28px; height:28px; flex:none; }
+  .card svg, .card .swatch { width:34px; height:34px; flex:none; image-rendering:pixelated; }
   .card .swatch { border:2px solid var(--line); display:grid; place-items:center; font-family:'OreTen', sans-serif; font-size:15px; color:#14242a; }
   .card .nm { font-size:11px; font-weight:600; line-height:1.2; }
   .card .cost { font-size:10px; color:#ffe08a; line-height:1.2; }
@@ -87,6 +89,9 @@
   .overlay.show { display:grid; }
   .modal { width:min(390px, 94vw); max-height:94vh; overflow:auto; padding:16px; }
   .modal h2 { margin:0 0 4px; font-family:var(--font-head); font-size:22px; letter-spacing:.8px; color:var(--gold); }
+  .ins-title { display:flex; align-items:center; gap:8px; }
+  .ins-ico { width:34px; height:34px; flex:none; display:block; }
+  .ins-ico svg { width:100%; height:100%; display:block; image-rendering:pixelated; }
   .modal h3 { margin:0 0 9px; font-size:12px; font-weight:400; color:var(--muted); line-height:1.45; }
   .modal p { margin:6px 0; font-size:13px; line-height:1.55; color:#e6e8eb; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
@@ -110,10 +115,13 @@
   #history div:before { content:'> '; color:var(--lime); }
 
   /* Island picker */
-  #island .modal { width:min(520px, 95vw); text-align:left; }
+  #island .modal { width:min(700px, 96vw); text-align:left; }
+  #island .map-wrap { width:100%; height:clamp(120px, 34vh, 260px); display:flex; align-items:center; justify-content:center; margin:4px 0 8px; background:#0c3149; border:2px solid var(--line); overflow:hidden; }
+  #indonesia-map { height:100%; width:auto; max-width:100%; display:block; cursor:pointer; }
   #island .island-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; margin-top:8px; }
   .island-card { display:flex; align-items:center; gap:8px; padding:7px 8px; min-height:58px; text-align:left; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657; color:#fff; font-family:var(--font-ui); }
   .island-card:hover { background:#48494a; }
+  .island-card.active { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, 0 0 0 2px var(--lime); }
   .island-card svg { width:44px; height:44px; flex:none; border:2px solid var(--line); background:#123a55; }
   .island-card .ic-name { display:block; font-size:12px; font-weight:600; line-height:1.25; }
   .island-card .ic-bonus { display:block; font-size:10px; color:var(--muted); line-height:1.3; margin-top:2px; }
@@ -145,44 +153,46 @@
   @media (orientation: landscape) and (max-height: 540px) {
     :root { --dock-h:72px; }
     #hud { flex-direction:row; align-items:center; gap:5px; inset:calc(var(--sT) + 5px) calc(var(--sR) + 6px) auto calc(var(--sL) + 6px); }
-    #res-row { flex:0 0 auto; flex-wrap:nowrap; gap:4px; overflow:visible; }
+    #res-row { flex:0 1 auto; min-width:0; flex-wrap:nowrap; gap:4px; overflow-x:auto; scrollbar-width:none; }
+    #res-row::-webkit-scrollbar { display:none; }
     .brand { display:none; }
-    .chip { min-height:32px; padding:2px 5px; gap:3px; position:relative; }
+    .chip { flex:none; min-height:32px; padding:2px 5px; gap:3px; position:relative; }
     .chip .ico { width:13px; height:13px; }
     .chip .val { font-size:12px; }
     .chip .lbl { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    #goal { flex:1; min-width:0; max-width:none; min-height:32px; padding:2px 8px; }
-    #goal .tag { font-size:9px; }
-    #goal .txt { font-size:10px; }
+    #goal { flex:1 1 120px; min-width:0; max-width:none; min-height:32px; padding:2px 8px; }
+    #goal .tag { font-size:10px; }
+    #goal .txt { font-size:11px; }
     #goal .rw { display:none; }
     #dock { display:flex; align-items:center; gap:6px; padding:6px calc(var(--sR) + 6px) calc(var(--sB) + 6px) calc(var(--sL) + 6px); }
     #tabs { flex:0 0 auto; padding:0; gap:4px; }
-    .tab { flex:0 0 auto; max-width:none; min-height:44px; padding:4px 10px; font-size:10px; }
+    .tab { flex:0 0 auto; max-width:none; min-height:44px; padding:4px 10px; font-size:11px; }
     #cards { flex:1; min-width:0; padding:1px 2px 3px; gap:5px; align-items:center; }
     .card { width:86px; min-height:58px; height:58px; padding:3px 4px; gap:1px; justify-content:center; }
     .card svg, .card .swatch { width:20px; height:20px; }
     .card .nm { font-size:10px; }
-    .card .cost { font-size:9px; }
+    .card .cost { font-size:10px; }
     .card .sub { display:none; }
     #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); grid-template-columns:repeat(2, 44px); gap:5px; }
-    #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:10px; max-width:min(90vw, 380px); }
+    #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:11px; max-width:min(90vw, 380px); }
     .modal { padding:10px 12px; }
     #title .modal, #menu .modal { width:min(480px, 96vw); }
     #title h1 { font-size:30px; }
-    #title .sub { margin:3px 0 5px; font-size:10px; }
-    #title .desc { font-size:10px; line-height:1.42; margin:0 0 2px; }
-    #title .hint { font-size:9px; line-height:1.4; margin-top:3px; }
+    #title .sub { margin:3px 0 5px; font-size:11px; }
+    #title .desc { font-size:11px; line-height:1.45; margin:0 0 2px; }
+    #title .hint { font-size:10px; line-height:1.42; margin-top:3px; }
     .modal h2 { font-size:18px; }
-    .modal h3 { font-size:10px; margin-bottom:5px; }
+    .modal h3 { font-size:11px; margin-bottom:5px; }
     .row { margin-top:7px; }
-    .stat-line { padding:2px 0; font-size:10px; }
+    .stat-line { padding:3px 0; font-size:11px; }
     #history { max-height:56px; margin-top:6px; padding:5px 7px; font-size:10px; }
+    #island .map-wrap { height:clamp(96px, 34vh, 140px); margin:2px 0 5px; }
     #island .island-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
     .island-card { min-height:50px; padding:4px 5px; gap:5px; }
     .island-card svg { width:34px; height:34px; }
     .island-card .ic-name { font-size:11px; }
-    .island-card .ic-bonus { font-size:9px; }
-    #fps-ui .fps-hint { top:calc(var(--sT) + 38px); font-size:10px; }
+    .island-card .ic-bonus { font-size:10px; }
+    #fps-ui .fps-hint { top:calc(var(--sT) + 38px); font-size:11px; }
   }
   @media (max-width: 420px) {
     #res-row { flex-wrap:wrap; }
@@ -194,6 +204,7 @@
   }
 </style>
 <script src="three.min.js"></script>
+<script src="assets/map-data.js"></script>
 </head>
 <body>
 
@@ -202,14 +213,14 @@
 <header id="hud" aria-label="Status negara">
   <div id="res-row" aria-live="off">
     <span class="brand" aria-hidden="true">LEOTOWN</span>
-    <div class="chip good" title="Pulau yang dipilih"><span class="val" id="h-island">-</span><span class="lbl">PULAU</span></div>
-    <div class="chip" title="Koin untuk membangun"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="5" width="6" height="6" fill="#fff3b0"/></svg><span class="val" id="h-coins">0</span><span class="lbl">KOIN</span></div>
-    <div class="chip" title="Data untuk upgrade"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="3" fill="#48b7ff"/><rect x="2" y="7" width="8" height="3" fill="#6cc349"/><rect x="2" y="11" width="10" height="3" fill="#48b7ff"/></svg><span class="val" id="h-data">0</span><span class="lbl">DATA</span></div>
-    <div class="chip"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="5" y="2" width="6" height="6" fill="#f3ead6"/><rect x="3" y="8" width="10" height="6" fill="#6cc349"/></svg><span class="val" id="h-pop">0</span><span class="lbl">WARGA</span></div>
-    <div class="chip" id="chip-happy"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1.5"/><rect x="5" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="9" y="6" width="2" height="2" fill="#1e1e1f"/><rect x="5" y="10" width="6" height="1.5" fill="#1e1e1f"/></svg><span class="val" id="h-happy">0%</span><span class="lbl">SENANG</span></div>
-    <div class="chip" id="chip-energy"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><polygon points="9,1 3,9 7,9 6,15 13,6 9,6" fill="#ffc42b" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-energy">0/30</span><span class="lbl">ENERGI</span></div>
-    <div class="chip" id="chip-water"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><polygon points="8,1 13,9 8,15 3,9" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1"/></svg><span class="val" id="h-water">0/30</span><span class="lbl">AIR</span></div>
-    <div class="chip good"><span class="val" id="h-level">LV 1</span></div>
+    <div class="chip good" title="Pulau yang dipilih"><span class="ico" data-ico="pulau" aria-hidden="true"></span><span class="val" id="h-island">-</span><span class="lbl">PULAU</span></div>
+    <div class="chip" title="Koin untuk membangun"><span class="ico" data-ico="coin" aria-hidden="true"></span><span class="val" id="h-coins">0</span><span class="lbl">KOIN</span></div>
+    <div class="chip" title="Data untuk upgrade"><span class="ico" data-ico="data" aria-hidden="true"></span><span class="val" id="h-data">0</span><span class="lbl">DATA</span></div>
+    <div class="chip"><span class="ico" data-ico="warga" aria-hidden="true"></span><span class="val" id="h-pop">0</span><span class="lbl">WARGA</span></div>
+    <div class="chip" id="chip-happy"><span class="ico" data-ico="happy" aria-hidden="true"></span><span class="val" id="h-happy">0%</span><span class="lbl">SENANG</span></div>
+    <div class="chip" id="chip-energy"><span class="ico" data-ico="energi" aria-hidden="true"></span><span class="val" id="h-energy">0/30</span><span class="lbl">ENERGI</span></div>
+    <div class="chip" id="chip-water"><span class="ico" data-ico="air" aria-hidden="true"></span><span class="val" id="h-water">0/30</span><span class="lbl">AIR</span></div>
+    <div class="chip good"><span class="ico" data-ico="level" aria-hidden="true"></span><span class="val" id="h-level">LV 1</span></div>
   </div>
   <div id="goal" class="ore-panel"><span class="tag">TARGET</span><span class="txt" id="goal-txt">-</span><span class="rw" id="goal-rw"></span></div>
 </header>
@@ -237,7 +248,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div id="inspect" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ins-name"><div class="modal ore-panel">
-  <h2 id="ins-name">-</h2>
+  <h2 class="ins-title"><span id="ins-icon" class="ins-ico" aria-hidden="true"></span><span id="ins-name">-</span></h2>
   <h3 id="ins-sub">-</h3>
   <div id="ins-stats"></div>
   <div class="row">
@@ -260,7 +271,8 @@
 
 <div id="island" class="overlay" role="dialog" aria-modal="true" aria-labelledby="island-h"><div class="modal ore-panel">
   <h2 id="island-h">PILIH PULAU</h2>
-  <h3>Negara LeoTown cuma ada di Indonesia. Tiap pulau punya bentuk dan bonus sendiri.</h3>
+  <h3>Peta Indonesia skala 1:1. Pilih pulau atau klik langsung di peta.</h3>
+  <div class="map-wrap"><canvas id="indonesia-map" aria-label="Peta Indonesia skala 1:1, klik pulau untuk memilih"></canvas></div>
   <div id="island-grid" class="island-grid"></div>
   <div class="row back-row"><button class="ore-btn secondary" id="btn-island-back">KEMBALI</button></div>
 </div></div>
@@ -327,7 +339,7 @@ scene.add(sun.target);
 // ---------------------------------------------------------------------------
 // Grid, zones, definitions
 // ---------------------------------------------------------------------------
-const GRID = 20, HALF = GRID / 2;
+const GRID = 56, HALF = GRID / 2;
 const cells = new Array(GRID * GRID).fill(null);
 const idx = (gx, gz) => gz * GRID + gx;
 const inGrid = (gx, gz) => gx >= 0 && gz >= 0 && gx < GRID && gz < GRID;
@@ -392,14 +404,127 @@ const TOOL_SUMMARY = {
   solar:'Energi +25', watertower:'Air +30', park:'Bahagia +7',
 };
 
-const ICONS = {
-  road: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#2c313a"/><rect x="10" y="2" width="4" height="6" fill="#ffd166"/><rect x="10" y="11" width="4" height="6" fill="#ffd166"/><rect x="10" y="20" width="4" height="3" fill="#ffd166"/></svg>',
-  pipe: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#14242a"/><rect x="2" y="9" width="20" height="6" fill="#2b8fd6"/><rect x="5" y="7" width="3" height="10" fill="#9ad1ff"/><rect x="16" y="7" width="3" height="10" fill="#9ad1ff"/><rect x="2" y="10.5" width="20" height="1.5" fill="#6ec6ff"/></svg>',
-  cable: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#14242a"/><rect x="2" y="11" width="20" height="2.5" fill="#ffd166"/><rect x="2" y="8" width="20" height="1.5" fill="#ca3636"/><rect x="10" y="6" width="4" height="10" fill="#313233"/><rect x="11" y="18" width="2" height="4" fill="#9aa3ad"/></svg>',
-  solar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="15" width="22" height="5" fill="#20262e"/><polygon points="4,6 20,6 22,13 2,13" fill="#1d5fa8"/><rect x="7" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="12" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="17" y="6" width="1.5" height="7" fill="#9ad1ff"/><rect x="3" y="9" width="19" height="1.2" fill="#9ad1ff"/></svg>',
-  watertower: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="15" y="12" width="2" height="9" fill="#9aa3ad"/><rect x="4" y="4" width="16" height="9" rx="2" fill="#48b7ff" stroke="#1e1e1f" stroke-width="1.5"/><rect x="4" y="8" width="16" height="2.5" fill="#1d6fb8"/></svg>',
-  park: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="19" width="20" height="3" fill="#3f7a54"/><rect x="10.5" y="13" width="3" height="7" fill="#6b4a2f"/><polygon points="12,2 19,12 5,12" fill="#2f9e6e"/><polygon points="12,7 18,17 6,17" fill="#4fd18b"/></svg>',
+// Ore UI pixel icon set: crisp 16x16 tiles, 1px dark outline, bevel highlight & shadow.
+const OREC = {
+  k:'#1e1e1f', w:'#ffffff', w2:'#d0d1d4', w3:'#b1b2b5',
+  g:'#3c8527', gh:'#639d52', gl:'#a0e081', gd:'#1d4d13', gdd:'#12350d',
+  b:'#2e6be5', bh:'#6fa0ff', bl:'#48b7ff', bd:'#163a66', bdd:'#0d2542',
+  y:'#ffc42b', yh:'#ffe08a', yd:'#b37d00', ydd:'#6d4b00',
+  r:'#ca3636', rh:'#ff8a8a', rd:'#ad1d1d', rdd:'#6e1111',
+  gray:'#48494a', grayh:'#9b9b9c', grayd:'#313233', graydd:'#242425',
+  cream:'#f3ead6', creamd:'#c9bfa6', skin:'#f1c27d', skinh:'#ffd9a8', skind:'#c08a4c',
+  brown:'#6b4a2f', brownh:'#8a6242', brownd:'#3f2a18',
+  cyan:'#6cf2ff', cyand:'#1d6f8a', cyandd:'#0d3a4a', pink:'#ff7ad9', pinkd:'#8a2e75',
+  orange:'#f77f00', oranged:'#9c4c00', teal:'#2a9d8f', teald:'#165e56', brick:'#b5651d', brickd:'#6e3a0e'
 };
+const P = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const svg16 = (...parts) => `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${parts.join('')}</svg>`;
+function oreTile(base, hi, sh, ...inner) {
+  return svg16(
+    P(1,1,14,14,OREC.k),
+    P(2,2,12,12,sh), P(2,2,11,11,base),
+    P(2,2,11,2,hi), P(2,2,2,10,hi),
+    ...inner
+  );
+}
+const ICONS = {
+  // resources
+  coin: oreTile(OREC.y, OREC.yh, OREC.yd,
+    P(5,4,6,8,OREC.yd), P(4,5,8,6,OREC.yd),
+    P(5,5,6,6,OREC.yh), P(6,6,4,4,OREC.yd), P(7,7,2,2,OREC.yh)),
+  data: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
+    P(4,4,8,2,OREC.bl), P(4,7,6,2,OREC.gl), P(4,10,8,2,OREC.bl),
+    P(10,7,2,2,OREC.y), P(10,4,2,2,OREC.cyan), P(10,10,2,2,OREC.cyan)),
+  warga: oreTile('#3a6b4c', OREC.gl, '#1d3a28',
+    P(6,3,4,4,OREC.skin), P(6,3,4,1,OREC.skind), P(6,5,1,1,OREC.k), P(9,5,1,1,OREC.k),
+    P(4,8,8,5,OREC.cream), P(4,8,8,1,OREC.w), P(6,9,4,1,OREC.g), P(5,11,2,2,OREC.skind), P(9,11,2,2,OREC.skind)),
+  happy: oreTile(OREC.y, OREC.yh, OREC.yd,
+    P(4,4,2,2,OREC.k), P(10,4,2,2,OREC.k), P(4,9,2,2,OREC.k), P(10,9,2,2,OREC.k),
+    P(6,11,4,2,OREC.k), P(5,10,1,1,OREC.k), P(10,10,1,1,OREC.k)),
+  energi: oreTile(OREC.yd, OREC.y, OREC.ydd,
+    P(8,3,2,3,OREC.yh), P(6,5,3,3,OREC.yh), P(5,7,3,2,OREC.yh), P(7,8,2,4,OREC.y), P(6,10,2,2,OREC.yh),
+    P(9,5,1,2,OREC.yd)),
+  air: oreTile(OREC.bd, OREC.bh, OREC.bdd,
+    P(7,3,2,2,OREC.bl), P(6,5,4,2,OREC.bl), P(5,7,6,3,OREC.bl), P(5,10,6,2,OREC.b),
+    P(6,6,2,3,OREC.cyan), P(7,4,1,2,OREC.cyan), P(9,10,2,2,OREC.bd)),
+  pulau: oreTile(OREC.bd, OREC.bh, OREC.bdd,
+    P(3,9,10,4,OREC.bl), P(3,9,10,1,OREC.cyan), P(5,7,2,2,OREC.yl), P(7,6,2,2,OREC.yl),
+    P(8,5,2,2,OREC.y), P(8,3,1,2,OREC.w), P(9,3,3,2,OREC.rh)),
+  level: oreTile(OREC.g, OREC.gh, OREC.gd,
+    P(7,3,2,8,OREC.w), P(4,4,3,2,OREC.w), P(9,4,3,2,OREC.w), P(5,6,2,2,OREC.w), P(9,6,2,2,OREC.w),
+    P(7,10,2,3,OREC.yl), P(5,10,2,2,OREC.yl), P(9,10,2,2,OREC.yl)),
+
+  // tools
+  road: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
+    P(4,2,8,12,OREC.gray), P(4,2,1,12,OREC.grayh), P(11,2,1,12,OREC.k),
+    P(7,3,2,2,OREC.y), P(7,7,2,2,OREC.y), P(7,11,2,2,OREC.yh)),
+  pipe: oreTile(OREC.bd, OREC.bh, OREC.bdd,
+    P(3,6,10,4,OREC.bl), P(3,6,10,1,OREC.cyan), P(3,9,10,1,OREC.b),
+    P(4,4,2,8,OREC.bh), P(10,4,2,8,OREC.bh), P(4,4,1,8,OREC.cyan),
+    P(7,6,2,4,OREC.b), P(7,7,1,2,OREC.cyan)),
+  cable: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
+    P(2,7,12,2,OREC.y), P(2,7,12,1,OREC.yh), P(5,3,2,10,OREC.rh),
+    P(6,5,4,4,OREC.gray), P(6,5,4,1,OREC.grayh), P(7,7,2,1,OREC.yh), P(10,3,2,2,OREC.yl)),
+  solar: oreTile(OREC.bd, OREC.bh, OREC.bdd,
+    P(3,6,10,6,OREC.b), P(3,6,10,1,OREC.bl), P(3,11,10,1,OREC.bh),
+    P(5,6,1,6,OREC.bl), P(8,6,1,6,OREC.bl), P(11,6,1,6,OREC.bl),
+    P(3,8,10,1,OREC.bl), P(11,2,3,2,OREC.yh), P(12,4,1,1,OREC.yh)),
+  watertower: oreTile(OREC.bd, OREC.bh, OREC.bdd,
+    P(4,4,8,5,OREC.bl), P(4,4,8,1,OREC.cyan), P(4,7,8,1,OREC.w), P(9,5,3,4,OREC.b),
+    P(5,9,1,4,OREC.bh), P(10,9,1,4,OREC.bh), P(4,12,8,1,OREC.b)),
+  park: oreTile('#2a5a36', OREC.gl, '#14301c',
+    P(7,10,2,3,OREC.brown), P(7,5,2,5,OREC.brownd),
+    P(5,5,6,3,OREC.g), P(6,3,4,3,OREC.gl), P(7,2,2,2,OREC.gl),
+    P(9,6,2,2,OREC.g), P(4,12,8,1,OREC.gl)),
+  zone_r: oreTile(OREC.g, OREC.gh, OREC.gd,
+    P(6,3,4,2,OREC.r), P(5,5,6,2,OREC.r), P(4,7,8,2,OREC.rh),
+    P(5,9,6,4,OREC.cream), P(5,9,6,1,OREC.w), P(5,10,2,2,OREC.y), P(9,11,1,2,OREC.brown)),
+  zone_c: oreTile(OREC.b, OREC.bh, OREC.bd,
+    P(4,4,8,2,OREC.w), P(4,4,2,2,OREC.r), P(8,4,2,2,OREC.r),
+    P(4,6,8,2,OREC.rh), P(4,8,8,5,OREC.cream), P(5,9,3,3,OREC.y), P(9,9,2,4,OREC.teal)),
+  zone_i: oreTile(OREC.yd, OREC.yh, OREC.ydd,
+    P(3,8,10,5,OREC.gray), P(3,8,10,1,OREC.grayh),
+    P(3,6,3,2,OREC.gray), P(5,6,3,2,OREC.gray), P(7,6,3,2,OREC.gray), P(9,6,3,2,OREC.gray),
+    P(10,3,2,5,OREC.cream), P(10,3,2,1,OREC.w), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.y)),
+  hall: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
+    P(7,3,2,5,OREC.w), P(5,4,2,2,OREC.yl), P(9,4,2,2,OREC.yl),
+    P(4,8,8,2,OREC.bl), P(4,10,8,2,OREC.cream), P(6,12,4,2,OREC.brown), P(5,10,1,2,OREC.y), P(10,10,1,2,OREC.y)),
+
+  // zone building tiers
+  house: oreTile('#3a6b4c', OREC.gl, '#1d3a28',
+    P(6,3,4,2,OREC.r), P(5,5,6,2,OREC.r), P(4,7,8,2,OREC.rh),
+    P(5,9,6,4,OREC.cream), P(5,9,6,1,OREC.w), P(5,10,2,2,OREC.y), P(9,11,1,2,OREC.brown),
+    P(10,4,1,3,OREC.brownd)),
+  apartemen: oreTile('#24476b', OREC.bh, '#0d2542',
+    P(4,3,8,10,OREC.cream), P(4,3,8,1,OREC.w), P(4,4,8,2,OREC.w2),
+    P(5,6,2,2,OREC.y), P(9,6,2,2,OREC.y), P(5,9,2,2,OREC.y), P(9,9,2,2,OREC.y), P(5,12,2,1,OREC.brown), P(9,12,2,1,OREC.brown)),
+  menara: oreTile(OREC.cyandd, OREC.cyan, '#08222c',
+    P(5,2,6,11,OREC.b), P(5,2,1,11,OREC.bl), P(10,2,1,11,OREC.bd),
+    P(6,4,4,1,OREC.cyan), P(6,7,4,1,OREC.w), P(6,10,4,1,OREC.cyan), P(7,1,2,2,OREC.gl), P(7,13,2,1,OREC.grayh)),
+  kios: oreTile(OREC.teald, OREC.cyan, '#0a2f2b',
+    P(4,5,8,2,OREC.w), P(4,5,2,2,OREC.r), P(8,5,2,2,OREC.r),
+    P(4,7,8,5,OREC.teal), P(4,7,8,1,OREC.gl), P(5,9,3,3,OREC.y), P(9,9,2,3,OREC.brown)),
+  ruko: oreTile(OREC.oranged, OREC.y, '#4a2400',
+    P(4,3,8,10,OREC.orange), P(4,3,8,1,OREC.yh), P(4,5,8,1,OREC.cream),
+    P(5,7,6,2,OREC.pink), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.brown), P(5,4,2,1,OREC.w)),
+  mal: oreTile(OREC.pinkd, OREC.pink, '#3f1235',
+    P(3,5,10,8,OREC.b), P(3,4,10,2,OREC.bl), P(4,7,8,2,OREC.cream),
+    P(4,10,8,2,OREC.pink), P(4,10,8,1,OREC.w), P(5,3,6,1,OREC.cyan), P(6,2,4,1,OREC.white || OREC.w)),
+  bengkel: oreTile(OREC.gray, OREC.grayh, OREC.grayd,
+    P(3,7,10,6,OREC.w2), P(3,7,10,1,OREC.w), P(4,9,6,4,OREC.gray),
+    P(4,10,6,1,OREC.grayh), P(4,12,6,1,OREC.grayh), P(10,5,3,2,OREC.y), P(11,7,1,6,OREC.yd)),
+  pabrik: oreTile(OREC.brickd, OREC.y, '#3a1d06',
+    P(3,8,10,5,OREC.brick), P(3,8,10,1,OREC.y),
+    P(3,6,3,2,OREC.orange), P(6,6,3,2,OREC.orange), P(9,6,3,2,OREC.orange),
+    P(11,3,2,5,OREC.w2), P(11,3,2,1,OREC.w), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.y)),
+  fabrikasi: oreTile(OREC.grayd, OREC.cyan, OREC.gray,
+    P(4,3,8,10,OREC.gray), P(4,3,8,1,OREC.grayh),
+    P(5,5,6,1,OREC.cyan), P(5,7,6,1,OREC.gl), P(5,9,6,1,OREC.cyan), P(5,11,4,1,OREC.y),
+    P(11,4,2,3,OREC.pink), P(11,8,2,3,OREC.gl), P(2,5,1,6,OREC.cyan)),
+};
+const ICON_ALIAS = { zone:'zone_r', house:'house', apartemen:'apartemen', menara:'menara', kios:'kios', ruko:'ruko', mal:'mal', bengkel:'bengkel', pabrik:'pabrik', fabrikasi:'fabrikasi', solar:'solar', watertower:'watertower', park:'park', hall:'hall', road:'road', pipe:'pipe', cable:'cable' };
+
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = ICONS[el.dataset.ico] || ''; });
 
 // ---------------------------------------------------------------------------
 // Materials & helpers
@@ -454,90 +579,251 @@ function addTree(g, x, z, scale, mat) {
 // Indonesia islands: selectable country maps
 // ---------------------------------------------------------------------------
 const ISLANDS = {
-  sumatera: { name:'Sumatera', short:'SUMATERA', bonus:'Hasil bumi: pemasukan +8%', anchor:[10, 10], incomeMul:1.08, land:'#4b8a58' },
-  jawa: { name:'Jawa', short:'JAWA', bonus:'Zona tumbuh 1 siklus lebih cepat', anchor:[10, 10], growMinus:1, land:'#4f8f55' },
-  kalimantan: { name:'Kalimantan', short:'KALIMANTAN', bonus:'Cadangan air +10', anchor:[10, 10], waterCapBonus:10, land:'#3f7f52' },
-  sulawesi: { name:'Sulawesi', short:'SULAWESI', bonus:'Warga lebih senang +6', anchor:[10, 10], happyBonus:6, land:'#4a8757' },
-  papua: { name:'Papua', short:'PAPUA', bonus:'Produksi data +10%', anchor:[10, 10], dataMul:1.10, land:'#3d7d4d' },
-  bali: { name:'Bali & Nusa Tenggara', short:'BALI-NT', bonus:'Pemasukan +5%, warga senang +3', anchor:[6, 10], incomeMul:1.05, happyBonus:3, land:'#559158' },
-  maluku: { name:'Maluku', short:'MALUKU', bonus:'Upgrade data -20%', anchor:[10, 10], upgradeDataMul:0.8, land:'#468257' },
+  sumatera: { name:'Sumatera', short:'SUMATERA', bonus:'Hasil bumi: pemasukan +8%', incomeMul:1.08, land:'#4b8a58' },
+  jawa: { name:'Jawa', short:'JAWA', bonus:'Zona tumbuh 1 siklus lebih cepat', growMinus:1, land:'#4f8f55' },
+  kalimantan: { name:'Kalimantan', short:'KALIMANTAN', bonus:'Cadangan air +10', waterCapBonus:10, land:'#3f7f52' },
+  sulawesi: { name:'Sulawesi', short:'SULAWESI', bonus:'Warga lebih senang +6', happyBonus:6, land:'#4a8757' },
+  papua: { name:'Papua', short:'PAPUA', bonus:'Produksi data +10%', dataMul:1.10, land:'#3d7d4d' },
+  bali: { name:'Bali & Nusa Tenggara', short:'BALI-NT', bonus:'Pemasukan +5%, warga senang +3', incomeMul:1.05, happyBonus:3, land:'#559158' },
+  maluku: { name:'Maluku', short:'MALUKU', bonus:'Upgrade data -20%', upgradeDataMul:0.8, land:'#468257' },
 };
+const MAP_DATA = window.LEOTOWN_MAP || {};
+const islandGeo = {};
 const islandMasks = {};
-function landAt(mask, x, z) { return inGrid(x, z) && mask[idx(x, z)]; }
-function maskEllipse(mask, cx, cz, rx, rz) {
-  for (let z = Math.floor(cz - rz - 1); z <= cz + rz + 1; z++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
-    if (!inGrid(x, z)) continue;
-    const dx = (x - cx) / rx, dz = (z - cz) / rz;
-    if (dx * dx + dz * dz <= 1) mask[idx(x, z)] = true;
+
+function pointInRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function pointInPoly(x, y, poly) {
+  if (!pointInRing(x, y, poly[0])) return false;
+  for (const hole of poly[1]) if (pointInRing(x, y, hole)) return false;
+  return true;
+}
+function computeIslandGeo(id) {
+  if (islandGeo[id]) return islandGeo[id];
+  const raw = MAP_DATA[id];
+  if (!raw) throw new Error('Data peta tidak ada untuk ' + id);
+  const rawPolys = raw.polys.map(([outer, holes]) => {
+    let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    for (const [lo, la] of outer) {
+      if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+      if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+    }
+    return { outer, holes, minLon, maxLon, minLat, maxLat };
+  });
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const p of rawPolys) {
+    minLon = Math.min(minLon, p.minLon); maxLon = Math.max(maxLon, p.maxLon);
+    minLat = Math.min(minLat, p.minLat); maxLat = Math.max(maxLat, p.maxLat);
+  }
+  const meanLat = (minLat + maxLat) / 2;
+  const cosLat = Math.cos(meanLat * Math.PI / 180);
+  const width = (maxLon - minLon) * cosLat, height = maxLat - minLat;
+  const scale = (GRID - 4) / Math.max(width, height);
+  const ox = (GRID - width * scale) / 2, oz = (GRID - height * scale) / 2;
+  const project = (lon, lat) => [ (lon - minLon) * cosLat * scale + ox, (maxLat - lat) * scale + oz ];
+  const polys = rawPolys.map(p => ({
+    bbox: [ (p.minLon - minLon) * cosLat * scale + ox, (maxLat - p.maxLat) * scale + oz, (p.maxLon - minLon) * cosLat * scale + ox, (maxLat - p.minLat) * scale + oz ],
+    outer: p.outer.map(([lo, la]) => project(lo, la)),
+    holes: p.holes.map(h => h.map(([lo, la]) => project(lo, la))),
+  }));
+  function covered(gx, gz) {
+    let hits = 0;
+    const samples = [[0.5, 0.5], [0.16, 0.16], [0.84, 0.16], [0.16, 0.84], [0.84, 0.84], [0.5, 0.16], [0.5, 0.84], [0.16, 0.5], [0.84, 0.5]];
+    for (const [sx, sz] of samples) {
+      const x = gx + sx, z = gz + sz;
+      for (const p of polys) {
+        if (x < p.bbox[0] || x > p.bbox[2] || z < p.bbox[1] || z > p.bbox[3]) continue;
+        if (pointInPoly(x, z, [p.outer, p.holes])) { hits++; break; }
+      }
+      if (hits >= 2) return true;
+    }
+    return false;
+  }
+  const mask = new Array(GRID * GRID).fill(false);
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (covered(gx, gz)) mask[idx(gx, gz)] = true;
+  // keep every real island visible: mark cell under each tiny polygon centroid
+  for (const p of polys) {
+    let sx = 0, sz = 0;
+    for (const [x, z] of p.outer) { sx += x; sz += z; }
+    const gx = Math.floor(sx / p.outer.length), gz = Math.floor(sz / p.outer.length);
+    if (inGrid(gx, gz)) mask[idx(gx, gz)] = true;
+  }
+  // choose a 4x4 all-land block closest to the land centroid for the starter town
+  let cx = 0, cz = 0, n = 0;
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (mask[idx(gx, gz)]) { cx += gx; cz += gz; n++; }
+  cx /= Math.max(1, n); cz /= Math.max(1, n);
+  let anchor = null, bestD = Infinity;
+  for (let gz = 0; gz <= GRID - 4; gz++) for (let gx = 0; gx <= GRID - 4; gx++) {
+    let ok = true;
+    for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!mask[idx(gx + i, gz + j)]) { ok = false; break; }
+    if (!ok) continue;
+    const d = Math.hypot(gx + 2 - cx, gz + 2 - cz);
+    if (d < bestD) { bestD = d; anchor = [gx, gz]; }
+  }
+  if (!anchor) {
+    // fallback for very small islands: densest 4x4 area becomes the starter core
+    let best = 0;
+    for (let gz = 0; gz <= GRID - 4; gz++) for (let gx = 0; gx <= GRID - 4; gx++) {
+      let c = 0;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (mask[idx(gx + i, gz + j)]) c++;
+      if (c > best) { best = c; anchor = [gx, gz]; }
+    }
+    const [ax, az] = anchor;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) mask[idx(ax + i, az + j)] = true;
+  }
+  const geo = { raw, rawPolys, polys, project, mask, anchor, minLon, maxLon, minLat, maxLat, cosLat };
+  islandGeo[id] = geo;
+  islandMasks[id] = mask;
+  return geo;
+}
+
+// Peta Indonesia 1:1 untuk layar pilih pulau: semua wilayah pada skala yang sama.
+const overviewState = { canvas: null, transform: null, hover: null };
+function computeOverviewTransform() {
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const raw of Object.values(MAP_DATA)) for (const [outer] of raw.polys) for (const [lo, la] of outer) {
+    if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+    if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+  }
+  const cosLat = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
+  return { minLon, maxLon, minLat, maxLat, cosLat };
+}
+function overviewProjectT(ov, lon, lat, W, H) {
+  const pad = 6;
+  const w = (ov.maxLon - ov.minLon) * ov.cosLat, h = ov.maxLat - ov.minLat;
+  const sc = Math.min((W - pad * 2) / w, (H - pad * 2) / h);
+  const ox = (W - w * sc) / 2, oy = (H - h * sc) / 2;
+  return [ (lon - ov.minLon) * ov.cosLat * sc + ox, (ov.maxLat - lat) * sc + oy ];
+}
+function drawOverviewMap(highlightId) {
+  const cv = document.getElementById('indonesia-map');
+  if (!cv) return;
+  const wrap = cv.parentElement;
+  const cssH = Math.max(110, wrap.clientHeight || 150);
+  const cssW = Math.max(220, wrap.clientWidth || 300);
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  const ov = computeOverviewTransform();
+  const T = (lon, lat) => overviewProjectT(ov, lon, lat, W, H);
+  overviewState.transform = { ov, W, H };
+  // sea
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#134a6b'); g.addColorStop(1, '#0c3149');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // land + rivers per region
+  for (const [id, raw] of Object.entries(MAP_DATA)) {
+    const def = ISLANDS[id];
+    const hl = highlightId === id;
+    ctx.beginPath();
+    for (const [outer, holes] of raw.polys) {
+      const pts = outer.map(([lo, la]) => T(lo, la));
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      for (const hole of holes) {
+        const hp = hole.map(([lo, la]) => T(lo, la));
+        ctx.moveTo(hp[0][0], hp[0][1]);
+        for (let i = 1; i < hp.length; i++) ctx.lineTo(hp[i][0], hp[i][1]);
+        ctx.closePath();
+      }
+    }
+    ctx.fillStyle = hl ? '#7fd08e' : (def.land || '#4b8a58');
+    ctx.fill('evenodd');
+    ctx.lineWidth = Math.max(1, 1.1 * dpr);
+    ctx.strokeStyle = hl ? '#ffe08a' : '#d8c58c';
+    ctx.stroke();
+  }
+  // island labels only (clean landmass overview)
+  ctx.font = `600 ${Math.max(9, Math.round(9.5 * dpr))}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const labelRegions = { sumatera:[100.8, -2.9, 'Sumatera'], jawa:[110.2, -7.4, 'Jawa'], kalimantan:[113.0, -1.7, 'Kalimantan'], sulawesi:[121.2, -2.2, 'Sulawesi'], papua:[136.6, -4.6, 'Papua'], bali:[121.5, -9.3, 'Bali - NT'], maluku:[128.5, -2.9, 'Maluku'] };
+  for (const [id, [lo, la, label]] of Object.entries(labelRegions)) {
+    const p = T(lo, la);
+    ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(6,20,28,.82)'; ctx.strokeText(label, p[0], p[1]);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(label, p[0], p[1]);
+  }
+  if (highlightId) {
+    const card = document.querySelector(`.island-card[data-id="${highlightId}"]`);
+    if (card) card.classList.add('active');
   }
 }
-function maskCapsule(mask, x1, z1, x2, z2, r) {
-  const vx = x2 - x1, vz = z2 - z1, len2 = vx * vx + vz * vz || 1;
-  for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) {
-    let t = ((x - x1) * vx + (z - z1) * vz) / len2;
-    t = clamp(t, 0, 1);
-    const px = x1 + vx * t, pz = z1 + vz * t;
-    if (Math.hypot(x - px, z - pz) <= r) mask[idx(x, z)] = true;
+function pickRegionFromOverview(clientX, clientY) {
+  const cv = document.getElementById('indonesia-map');
+  const st = overviewState.transform;
+  if (!cv || !st) return null;
+  const rect = cv.getBoundingClientRect();
+  const W = st.W, H = st.H;
+  const px = (clientX - rect.left) / rect.width * W, py = (clientY - rect.top) / rect.height * H;
+  const { ov } = st;
+  // invert overviewProjectT
+  const pad = 6;
+  const wproj = (ov.maxLon - ov.minLon) * ov.cosLat, hproj = ov.maxLat - ov.minLat;
+  const sc = Math.min((W - pad * 2) / wproj, (H - pad * 2) / hproj);
+  const ox = (W - wproj * sc) / 2, oy = (H - hproj * sc) / 2;
+  const lon = (px - ox) / sc / ov.cosLat + ov.minLon;
+  const lat = ov.maxLat - (py - oy) / sc;
+  for (const [id, raw] of Object.entries(MAP_DATA)) {
+    for (const [outer, holes] of raw.polys) {
+      if (!pointInRing(lon, lat, outer)) continue;
+      let inHole = false;
+      for (const h of holes) if (pointInRing(lon, lat, h)) { inHole = true; break; }
+      if (!inHole) return id;
+    }
   }
+  return null;
 }
-function maskCore(mask, cx, cz, r = 2) {
-  for (let z = cz - r; z <= cz + r; z++) for (let x = cx - r; x <= cx + r; x++) if (inGrid(x, z)) mask[idx(x, z)] = true;
-}
-function buildIslandMask(id) {
-  if (islandMasks[id]) return islandMasks[id];
-  const m = new Array(GRID * GRID).fill(false);
-  const def = ISLANDS[id];
-  if (id === 'sumatera') {
-    maskCapsule(m, 4, 4, 15, 16, 3.0);
-    maskEllipse(m, 7, 7, 3.4, 2.6);
-    maskEllipse(m, 12, 14, 2.4, 2.2);
-  } else if (id === 'jawa') {
-    maskCapsule(m, 3, 10, 16, 10, 2.4);
-    maskEllipse(m, 6, 9, 2.2, 1.8);
-    maskEllipse(m, 14, 9, 2.0, 1.6);
-    maskEllipse(m, 13, 8, 1.7, 1.0);
-  } else if (id === 'kalimantan') {
-    maskEllipse(m, 10, 10, 6.0, 5.2);
-    maskEllipse(m, 8, 6, 3.0, 2.0);
-    maskEllipse(m, 13, 13, 2.6, 2.0);
-  } else if (id === 'sulawesi') {
-    maskCapsule(m, 10, 10, 6, 5, 1.5);
-    maskCapsule(m, 10, 10, 14, 6, 1.4);
-    maskCapsule(m, 10, 10, 8, 15, 1.5);
-    maskCapsule(m, 10, 10, 15, 14, 1.3);
-    maskEllipse(m, 10, 10, 2.8, 2.8);
-  } else if (id === 'papua') {
-    maskEllipse(m, 12, 10, 5.0, 4.1);
-    maskCapsule(m, 4, 9, 9, 10, 2.3);
-    maskEllipse(m, 16, 12, 2.2, 1.8);
-    maskEllipse(m, 10, 8, 3.4, 2.4);
-  } else if (id === 'bali') {
-    maskCapsule(m, 4, 10, 8, 10, 2.1);
-    maskCapsule(m, 9, 10, 12, 10, 1.7);
-    maskCapsule(m, 13, 9, 16, 10, 1.6);
-  } else if (id === 'maluku') {
-    maskEllipse(m, 5, 6, 2.3, 2.0);
-    maskEllipse(m, 14, 7, 2.2, 1.8);
-    maskEllipse(m, 10, 10, 2.8, 2.5);
-    maskEllipse(m, 5, 14, 2.0, 1.8);
-    maskEllipse(m, 14, 14, 2.1, 2.0);
+function islandPreviewSvg(id) {
+  const raw = MAP_DATA[id];
+  if (!raw) return '';
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const [outer] of raw.polys) for (const [lo, la] of outer) {
+    if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+    if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
   }
-  maskCore(m, def.anchor[0], def.anchor[1], 2);
-  islandMasks[id] = m;
-  return m;
+  const cosLat = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
+  const w = (maxLon - minLon) * cosLat, h = maxLat - minLat;
+  const sc = 96 / Math.max(w, h);
+  const ox = (100 - w * sc) / 2, oy = (100 - h * sc) / 2;
+  const P = (lo, la) => [ (lo - minLon) * cosLat * sc + ox, (maxLat - la) * sc + oy ];
+  let shapes = '';
+  for (const [outer, holes] of raw.polys) {
+    let d = '';
+    const pts = outer.map(([lo, la]) => P(lo, la));
+    d += 'M' + pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+    for (const hole of holes) {
+      const hp = hole.map(([lo, la]) => P(lo, la));
+      d += 'M' + hp.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+    }
+    shapes += `<path d="${d}" fill-rule="evenodd"/>`;
+  }
+  let rivers = '';
+  for (const [rw, flat] of raw.rivers) {
+    if (rw < 1.8) continue;
+    let d = '';
+    for (let i = 0; i < flat.length; i += 2) {
+      const p = P(flat[i], flat[i + 1]);
+      d += (i === 0 ? 'M' : 'L') + `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    }
+    rivers += `<path d="${d}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="100" height="100" fill="#123a55"/><g fill="#7fd08e" stroke="#d8c58c" stroke-width="0.6">${shapes}</g><g fill="none" stroke="#9fe4ff" stroke-width="0.7" stroke-linecap="round">${rivers}</g></svg>`;
 }
-const islandPreviewSvg = id => {
-  const m = buildIslandMask(id);
-  let rects = '';
-  for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) if (m[idx(x, z)]) rects += `<rect x="${x}" y="${z}" width="1" height="1"/>`;
-  return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="#1b6f9c"/><g fill="#7fd08e">${rects}</g></svg>`;
-};
 
 // Ocean + terrain mesh, rebuilt when a different island is chosen
 let currentIslandId = 'jawa';
 let currentIsland = ISLANDS.jawa;
-let land = buildIslandMask('jawa');
+let land = new Array(GRID * GRID).fill(false);
 let landMesh = null;
+let riverMesh = null, riverCanvas = null, riverTex = null;
+let starterCenter = new THREE.Vector3(0, 0, 0);
 const waterTex = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -549,7 +835,7 @@ const waterTex = (() => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10); tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 })();
-const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2a84b4, roughness: 0.4, metalness: 0.05 }));
+const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2a84b4, roughness: 0.4, metalness: 0.05 }));
 waterPlane.rotation.x = -Math.PI / 2;
 waterPlane.position.y = -0.23;
 waterPlane.receiveShadow = true;
@@ -558,6 +844,50 @@ scene.add(waterPlane);
 const terrainBoxGeo = new THREE.BoxGeometry(1, 0.24, 1);
 const terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
 function isLand(x, z) { return inGrid(x, z) && land[idx(x, z)]; }
+
+function rebuildRiverOverlay(geo) {
+  const C = 1536;
+  if (!riverCanvas) { riverCanvas = document.createElement('canvas'); riverTex = new THREE.CanvasTexture(riverCanvas); riverTex.colorSpace = THREE.SRGBColorSpace; riverTex.anisotropy = 4; }
+  if (riverCanvas.width !== C) { riverCanvas.width = riverCanvas.height = C; }
+  const ctx = riverCanvas.getContext('2d');
+  ctx.clearRect(0, 0, C, C);
+  const k = C / GRID;
+  const raw = geo.raw;
+  // batch rivers by width class
+  const paths = { 1: new Path2D(), 2: new Path2D(), 3: new Path2D() };
+  for (const [w, flat] of raw.rivers) {
+    const bin = w >= 2.2 ? 3 : w >= 1.5 ? 2 : 1;
+    const path = paths[bin];
+    let p = geo.project(flat[0], flat[1]); path.moveTo(p[0] * k, p[1] * k);
+    for (let i = 2; i < flat.length; i += 2) { p = geo.project(flat[i], flat[i + 1]); path.lineTo(p[0] * k, p[1] * k); }
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const widths = [0, 1.8, 2.6, 3.8];
+  ctx.strokeStyle = 'rgba(86, 196, 240, 0.88)';
+  for (const bin of [1, 2, 3]) { ctx.lineWidth = widths[bin]; ctx.stroke(paths[bin]); }
+  // major river names from map data (max 3), sized so they don't crowd the terrain
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const bestLabels = (raw.labels || []).slice(0, 3);
+  ctx.font = '600 13px sans-serif';
+  for (const lb of bestLabels) {
+    const p = geo.project(lb.x, lb.y);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6, 24, 34, 0.82)';
+    ctx.strokeText(lb.n, p[0] * k, p[1] * k);
+    ctx.fillStyle = '#e6f7ff';
+    ctx.fillText(lb.n, p[0] * k, p[1] * k);
+  }
+  riverTex.needsUpdate = true;
+  if (!riverMesh) {
+    riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(GRID, GRID), new THREE.MeshBasicMaterial({ map: riverTex, transparent: true, depthWrite: false }));
+    riverMesh.rotation.x = -Math.PI / 2;
+    riverMesh.renderOrder = 2;
+    scene.add(riverMesh);
+  }
+  riverMesh.position.y = 0.022;
+  riverMesh.material.map = riverTex;
+  riverMesh.visible = true;
+}
+
 function rebuildLandMesh() {
   if (landMesh) { scene.remove(landMesh); landMesh.dispose(); }
   const tiles = [];
@@ -583,13 +913,20 @@ function rebuildLandMesh() {
   if (landMesh.instanceColor) landMesh.instanceColor.needsUpdate = true;
   landMesh.receiveShadow = true;
   scene.add(landMesh);
+  const geo = islandGeo[currentIslandId];
+  if (geo) rebuildRiverOverlay(geo);
 }
+let _islandGeo = null;
 function setIsland(id) {
   currentIslandId = ISLANDS[id] ? id : 'jawa';
   currentIsland = ISLANDS[currentIslandId];
-  land = buildIslandMask(currentIslandId);
+  _islandGeo = computeIslandGeo(currentIslandId);
+  currentIsland.anchor = _islandGeo.anchor.slice();
+  currentIsland.areaKeeper = _islandGeo;
+  land = _islandGeo.mask;
   rebuildLandMesh();
 }
+
 const motes = (() => {
   const count = 120, pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -1046,7 +1383,7 @@ function growZoneCell(cell) {
 // Game state, save, events
 // ---------------------------------------------------------------------------
 const START_COINS = 240, START_DATA = 45;
-const SAVE_KEY = 'leotown-save-v1';
+const SAVE_KEY = 'leotown-save-v2';
 let state = 'title';
 let coins = START_COINS, data = START_DATA;
 let cityLevel = 1, objectiveIndex = 0, happyBoost = 0;
@@ -1374,7 +1711,7 @@ function renderCards() {
     b.className = 'card' + (tool === type ? ' selected' : '');
     b.dataset.type = type;
     b.setAttribute('aria-pressed', tool === type ? 'true' : 'false');
-    const visual = z ? `<span class="swatch" style="background:${z.color}" aria-hidden="true">${z.letter}</span>` : ICONS[type];
+    const visual = ICONS[type] || ICONS.zone_r;
     const nm = z ? z.name : d.name;
     const summary = TOOL_SUMMARY[type] || '';
     b.setAttribute('aria-label', `${nm}, ${d.cost} koin, ${summary}`);
@@ -1402,6 +1739,7 @@ const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const ndc = new THREE.Vector2();
 
 function pickTile(clientX, clientY) {
+  if (camDirty) updateCamera();
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
   ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -1506,6 +1844,7 @@ function renderInspect() {
   if (!inspect) return;
   const cell = cells[idx(inspect.gx, inspect.gz)];
   if (!cell) { $('inspect').classList.remove('show'); return; }
+  $('ins-icon').innerHTML = ICONS[cell.type] || (cell.zone ? ICONS['zone_' + cell.zone] : '') || '';
   const up = $('ins-upgrade'), sell = $('ins-sell');
   let name, sub, rows = [];
   if (cell.type === 'zone') {
@@ -1673,7 +2012,7 @@ function walkPointerMove(e) {
     if (len > max) { dx = dx / len * max; dy = dy / len * max; }
     walk.joyX = dx / max; walk.joyY = dy / max;
     updateJoyVisual(dx, dy);
-  } else if (lookDrag && e.pointerId === lookDrag.id && document.pointerLockElement !== renderer.domElement) {
+  } else if (lookDrag && e.pointerId === lookDrag.id && (e.pointerType !== 'mouse' || document.pointerLockElement !== renderer.domElement)) {
     const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
     lookDrag.x = e.clientX; lookDrag.y = e.clientY;
     walk.yaw -= dx * 0.0042;
@@ -1759,7 +2098,8 @@ function updateWalk(dt) {
   if (moving) {
     const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? 2.5 : 1.65;
     const fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw);
-    const rx = Math.cos(walk.yaw), rz = -Math.sin(walk.yaw);
+    // right vector is forward x worldUp = (-cos(yaw), 0, sin(yaw))
+    const rx = -Math.cos(walk.yaw), rz = Math.sin(walk.yaw);
     const mx = (fx * f + rx * r) * speed * dt, mz = (fz * f + rz * r) * speed * dt;
     const nx = walk.x + mx, nz = walk.z + mz;
     if (walkableAt(nx, walk.z)) walk.x = nx;
@@ -1771,7 +2111,7 @@ function updateWalk(dt) {
 function enterWalk() {
   if (state !== 'playing' || mode === 'walk') return;
   const [ax, az] = currentIsland.anchor;
-  if (!walkableAt(walk.x, walk.z)) { walk.x = ax - HALF + 0.5; walk.z = az - HALF + 0.5; walk.yaw = 0; }
+  if (!walkableAt(walk.x, walk.z)) { walk.x = ax + 1 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = Math.PI / 2; }
   mode = 'walk'; activeCamera = fpsCamera;
   document.body.classList.add('walking');
   avatarHead.visible = false; fpHands.visible = true;
@@ -1827,7 +2167,8 @@ function applyQuality() {
 // ---------------------------------------------------------------------------
 // Input & camera
 // ---------------------------------------------------------------------------
-let camAngle = Math.PI / 4, camZoom = 1;
+let camAngle = Math.PI / 4, camZoom = 1, camZoomTarget = 1;
+let zoomHoldDir = 0, zoomHoldDelay = 0;
 const camTarget = new THREE.Vector3(0, 0, 0);
 let camDirty = true;
 const ELEV = 0.72, CAM_DIST = 40;
@@ -1850,11 +2191,15 @@ function updateCamera() {
   camera.updateProjectionMatrix();
   camDirty = false;
 }
-function clampTarget() { camTarget.x = clamp(camTarget.x, -11, 11); camTarget.z = clamp(camTarget.z, -11, 11); }
+function clampTarget() { camTarget.x = clamp(camTarget.x, -HALF + 2, HALF - 2); camTarget.z = clamp(camTarget.z, -HALF + 2, HALF - 2); }
 function resetCamera(forTitle = false) {
-  camTarget.set(0, 0, 0); camAngle = Math.PI / 4;
-  if (innerWidth < innerHeight) camZoom = forTitle ? 0.62 : 1.35;
-  else camZoom = forTitle ? 0.78 : 1.8;
+  if (forTitle) camTarget.set(0, 0, 0);
+  else camTarget.copy(starterCenter);
+  camAngle = Math.PI / 4;
+  if (innerWidth < innerHeight) camZoom = forTitle ? 0.3 : 1.35;
+  else camZoom = forTitle ? 0.42 : 1.8;
+  camZoomTarget = camZoom;
+  zoomHoldDir = 0;
   camDirty = true; updateCamera();
 }
 const activePointers = new Map();
@@ -1869,7 +2214,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   else if (activePointers.size === 2) {
     drag = null;
     const pts = [...activePointers.values()];
-    pinchStart = { dist:Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom:camZoom };
+    pinchStart = { dist:Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom:camZoomTarget };
   }
 });
 renderer.domElement.addEventListener('pointermove', e => {
@@ -1878,18 +2223,21 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (activePointers.size === 2 && pinchStart) {
     const pts = [...activePointers.values()];
     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    camZoom = clamp(pinchStart.zoom * (dist / Math.max(1, pinchStart.dist)), 0.4, 2.6);
-    camDirty = true; return;
+    camZoomTarget = clamp(pinchStart.zoom * (dist / Math.max(1, pinchStart.dist)), 0.25, 3.0);
+    return;
   }
   if (drag && activePointers.size === 1) {
     if (Math.hypot(e.clientX - drag.ox, e.clientY - drag.oy) > 7) drag.moved = true;
     if (drag.moved) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      const scale = (16.5 / camZoom) / innerHeight;
+      const viewH = (16.5 / camZoom) * (innerWidth < innerHeight ? 1.18 : 1);
+      const scaleX = viewH / innerHeight;
+      const scaleY = scaleX / Math.sin(ELEV);
+      // drag follows finger: map moves right on dx>0 and down on dy>0
       const fx = Math.sin(camAngle), fz = Math.cos(camAngle);
       const rx = Math.cos(camAngle), rz = -Math.sin(camAngle);
-      camTarget.x -= rx * dx * scale; camTarget.z -= rz * dx * scale;
-      camTarget.x += fx * dy * scale; camTarget.z += fz * dy * scale;
+      camTarget.x -= rx * dx * scaleX + fx * dy * scaleY;
+      camTarget.z -= rz * dx * scaleX + fz * dy * scaleY;
       clampTarget(); camDirty = true;
       drag.x = e.clientX; drag.y = e.clientY;
     }
@@ -1917,7 +2265,12 @@ renderer.domElement.addEventListener('pointercancel', e => {
   activePointers.delete(e.pointerId); pinchStart = null; drag = null;
 });
 renderer.domElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && activePointers.size === 0) { hover.gx = -1; hover.gz = -1; refreshGhost(); } });
-renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); camZoom = clamp(camZoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.4, 2.6); camDirty = true; }, { passive:false });
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (mode === 'walk') return;
+  const factor = Math.exp(-clamp(e.deltaY, -180, 180) * 0.0015);
+  camZoomTarget = clamp(camZoomTarget * factor, 0.25, 3.0);
+}, { passive:false });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
 function handleTap(clientX, clientY) {
@@ -1930,8 +2283,24 @@ function handleTap(clientX, clientY) {
 }
 
 $('btn-rot').addEventListener('click', () => { camAngle += Math.PI / 2; camDirty = true; clickSound(); });
-$('btn-zin').addEventListener('click', () => { camZoom = clamp(camZoom * 1.2, 0.4, 2.6); camDirty = true; clickSound(); });
-$('btn-zout').addEventListener('click', () => { camZoom = clamp(camZoom / 1.2, 0.4, 2.6); camDirty = true; clickSound(); });
+function bindZoomButton(id, dir) {
+  const el = $(id);
+  const step = () => { camZoomTarget = clamp(camZoomTarget * (dir > 0 ? 1.2 : 1 / 1.2), 0.25, 3.0); clickSound(); };
+  el.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    unlockAudio();
+    step();
+    zoomHoldDir = dir;
+    zoomHoldDelay = 0.22;
+  });
+  const stopHold = () => { if (zoomHoldDir === dir) zoomHoldDir = 0; };
+  el.addEventListener('pointerup', stopHold);
+  el.addEventListener('pointercancel', stopHold);
+  el.addEventListener('pointerleave', stopHold);
+  el.addEventListener('click', e => { if (e.detail === 0) step(); });
+}
+bindZoomButton('btn-zin', 1);
+bindZoomButton('btn-zout', -1);
 
 const keys = new Set();
 addEventListener('keydown', e => {
@@ -1959,8 +2328,8 @@ addEventListener('keydown', e => {
   if (code === 'KeyP') { openMenu(); return; }
   if (code === 'KeyQ') { camAngle += Math.PI / 2; camDirty = true; return; }
   if (code === 'KeyE') { camAngle -= Math.PI / 2; camDirty = true; return; }
-  if (code === 'Equal' || code === 'NumpadAdd') { camZoom = clamp(camZoom * 1.15, 0.4, 2.6); camDirty = true; return; }
-  if (code === 'Minus' || code === 'NumpadSubtract') { camZoom = clamp(camZoom / 1.15, 0.4, 2.6); camDirty = true; return; }
+  if (code === 'Equal' || code === 'NumpadAdd') { camZoomTarget = clamp(camZoomTarget * 1.18, 0.25, 3.0); return; }
+  if (code === 'Minus' || code === 'NumpadSubtract') { camZoomTarget = clamp(camZoomTarget / 1.18, 0.25, 3.0); return; }
   if (code.startsWith('Digit')) {
     const n = parseInt(code.slice(5), 10);
     if (n >= 1 && n <= TOOL_ORDER.length) {
@@ -1969,12 +2338,12 @@ addEventListener('keydown', e => {
       if (tabDef) { activeTab = tabDef.id; renderTabs(); }
       tool = tool === type ? null : type;
       inspect = null; $('inspect').classList.remove('show');
-      refreshCards(); refreshGhost(); clickSound();
+      renderCards(); refreshGhost(); clickSound();
     }
   }
 });
 addEventListener('keyup', e => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); zoomHoldDir = 0; });
 
 // ---------------------------------------------------------------------------
 // Screens & init
@@ -1993,21 +2362,23 @@ function initNewCity() {
   coins = START_COINS; data = START_DATA; cityLevel = 1; objectiveIndex = 0; happyBoost = 0;
   tool = null; inspect = null; activeTab = 'jaringan';
   const [ax, az] = currentIsland.anchor;
-  // 5x5 starter crossroad on the island core, Balai Kota sits on the corner block
-  for (let z = az - 2; z <= az + 2; z++) createCell(ax, z, 'road', {});
-  for (let x = ax - 2; x <= ax + 2; x++) { if (x !== ax) createCell(x, az, 'road', {}); }
-  createCell(ax - 1, az - 1, 'hall', { level:1 });
-  createCell(ax - 1, az - 2, 'watertower', { level:1 });
-  createCell(ax + 1, az - 2, 'solar', { level:1 });
-  for (const [x, z] of [[ax, az - 2], [ax, az - 1], [ax, az], [ax - 1, az], [ax - 2, az]]) {
-    const c = cells[idx(x, z)]; if (!c) continue;
+  // compact 4x4 starter town inside the island core:
+  // watertower | road | road | solar
+  // hall       | road | road | house
+  createCell(ax, az, 'watertower', { level:1 });
+  createCell(ax + 3, az, 'solar', { level:1 });
+  createCell(ax, az + 1, 'hall', { level:1 });
+  for (const [x, z] of [[ax + 1, az], [ax + 2, az], [ax + 1, az + 1], [ax + 2, az + 1]]) {
+    createCell(x, z, 'road', {});
+    const c = cells[idx(x, z)];
     c.pipe = true; c.cable = true;
     if (c.group.userData.pipeMesh) c.group.userData.pipeMesh.visible = true;
     if (c.group.userData.cableMesh) c.group.userData.cableMesh.visible = true;
   }
-  createCell(ax - 2, az - 1, 'house', { zone:'r', level:1 });
-  // place the 3D character at the central crossroad
-  walk.x = ax - HALF + 0.5; walk.z = az - HALF + 0.5; walk.yaw = 0; walk.pitch = -0.02;
+  createCell(ax + 3, az + 1, 'house', { zone:'r', level:1 });
+  starterCenter.set(ax + 2 - HALF, 0, az + 2 - HALF);
+  // place the 3D character on the starter road
+  walk.x = ax + 1 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = Math.PI / 2; walk.pitch = -0.02;
   reorientBuildings();
   refreshStats();
 }
@@ -2040,25 +2411,38 @@ function continueGame() {
   refreshStats(); refreshDock();
   logLine('save kota dimuat');
 }
+let hoveredIsland = null;
 function renderIslandCards() {
   const box = $('island-grid');
   box.innerHTML = '';
   for (const [id, def] of Object.entries(ISLANDS)) {
     const b = document.createElement('button');
     b.className = 'island-card';
+    b.dataset.id = id;
     b.setAttribute('aria-label', `Mulai negara di ${def.name}. ${def.bonus}`);
     b.innerHTML = `${islandPreviewSvg(id)}<span><span class="ic-name">${def.name}</span><span class="ic-bonus">${def.bonus}</span></span>`;
     b.addEventListener('click', () => { clickSound(); startNewGame(id); });
+    b.addEventListener('pointerenter', () => { if (hoveredIsland !== id) { hoveredIsland = id; drawOverviewMap(id); } });
+    b.addEventListener('pointerleave', () => { if (hoveredIsland) { hoveredIsland = null; drawOverviewMap(null); } });
     box.appendChild(b);
   }
 }
 function openIslandPicker() {
   renderIslandCards();
   $('island').classList.add('show');
+  requestAnimationFrame(() => drawOverviewMap(null));
   clickSound();
 }
 $('btn-start').addEventListener('click', openIslandPicker);
 $('btn-island-back').addEventListener('click', () => { $('island').classList.remove('show'); clickSound(); });
+$('indonesia-map').addEventListener('click', e => {
+  const id = pickRegionFromOverview(e.clientX, e.clientY);
+  if (id) { clickSound(); startNewGame(id); }
+});
+$('indonesia-map').addEventListener('pointermove', e => {
+  const id = pickRegionFromOverview(e.clientX, e.clientY);
+  if (id !== hoveredIsland) { hoveredIsland = id; drawOverviewMap(id); }
+});
 $('btn-continue').addEventListener('click', continueGame);
 $('btn-walk').addEventListener('click', enterWalk);
 $('btn-walk-exit').addEventListener('click', exitWalk);
@@ -2102,6 +2486,7 @@ function syncDockHeight() {
   updateCamera();
 }
 window.addEventListener('resize', () => {
+  if ($('island').classList.contains('show')) drawOverviewMap(hoveredIsland);
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, pixelCap()));
   fpsCamera.aspect = innerWidth / innerHeight;
@@ -2166,6 +2551,15 @@ function updateVisuals(dt) {
     if (Math.abs(happyBoost) < 0.05) happyBoost = 0;
   }
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').className = ''; }
+  if (zoomHoldDir !== 0 && state === 'playing' && mode === 'build') {
+    if (zoomHoldDelay > 0) zoomHoldDelay -= dt;
+    else camZoomTarget = clamp(camZoomTarget * Math.pow(1.9, zoomHoldDir * dt), 0.25, 3.0);
+  }
+  if (Math.abs(camZoom - camZoomTarget) > 0.0005) {
+    camZoom = damp(camZoom, camZoomTarget, 12, dt);
+    if (Math.abs(camZoom - camZoomTarget) <= 0.0005) camZoom = camZoomTarget;
+    camDirty = true;
+  }
   if (camDirty) updateCamera();
 }
 function frame() {
@@ -2202,7 +2596,8 @@ window.__kodekota = {
   cellInfo: (gx, gz) => { const c = cells[idx(gx, gz)]; if (!c) return null; return { type:c.type, zone:c.zone, level:c.level, age:c.age, pipe:c.pipe, cable:c.cable, yaw:+c.group.rotation.y.toFixed(3), warn:{ ...c.warn }, svc:c.svc ? { ...c.svc } : null }; },
   snapshot: () => ({
     state, coins:Math.floor(coins), data:Math.floor(data), cityLevel, objectiveIndex, tool, activeTab,
-    mode, island:currentIslandId, walk:{ x:+walk.x.toFixed(2), z:+walk.z.toFixed(2), yaw:+walk.yaw.toFixed(2) }, quality,
+    mode, island:currentIslandId, walk:{ x:+walk.x.toFixed(2), z:+walk.z.toFixed(2), yaw:+walk.yaw.toFixed(3), pitch:+walk.pitch.toFixed(3) }, quality,
+    cam:{ zoom:+camZoom.toFixed(3), zoomTarget:+camZoomTarget.toFixed(3), angle:+camAngle.toFixed(3), targetX:+camTarget.x.toFixed(3), targetZ:+camTarget.z.toFixed(3) },
     stats:{ ...stats }, filled:cells.filter(Boolean).length,
     waterNet:waterNet.size, powerNet:powerNet.size,
     warnings:{ road:activeWarnings.filter(w => w.sp.visible && w.sp.material.map === warnTex.road).length },

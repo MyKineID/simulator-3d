@@ -18,7 +18,9 @@ Mode jalan (FPS):
 - Kamu jalan sebagai karakter 3D; tangan dan badan karakter kelihatan dari sudut mata pertama.
 
 Isi game:
+- Peta Indonesia asli dari GeoJSON batas wilayah, digambar skala 1:1. Peta pilih pulau tampil sebagai daratan bersih tanpa garis sungai. Di terrain pulau hanya sungai utama yang digambar (kapuas, Barito, Mahakam, Batang Hari, Musi, Mamberamo, Digul, dll) supaya tidak ramai.
 - 7 wilayah Indonesia yang bisa dipilih: Sumatera, Jawa, Kalimantan, Sulawesi, Papua, Bali & Nusa Tenggara, Maluku. Masing-masing punya bentuk pulau dan bonus sendiri.
+- Ikon pixel Ore UI untuk resource HUD, kartu alat, zona, bangunan, dan ikon aplikasi.
 - 3 zona dengan 3 tier bangunan: Perumahan (Rumah Petak, Blok Apartemen, Menara Hunian), Komersial (Kios, Ruko Digital, Mal Siber), Industri (Bengkel, Pabrik, Pusat Fabrikasi).
 - Bangunan tumbuh dari lahan zona kalau bersebelahan dengan jalan, dan otomatis menghadap jalan terdekat.
 - Jaringan pipa air dan kabel listrik, bisa ditaruh di jalan atau lahan kosong dan mengalir lewat jaringan yang tersambung ke Menara Air / Panel Surya.
@@ -49,7 +51,7 @@ Butuh JDK 17, Android SDK platform 34, dan build-tools 34.0.0.
 
 - `index.html` game lengkap (three.js, UI Ore UI, audio Web Audio, peta pulau, FPS).
 - `three.min.js` three.js r180 lokal.
-- `assets/` font Minecraft Seven dan Ten.
+- `assets/` font Minecraft Seven dan Ten, `map-data.js` (batas wilayah + sungai Indonesia).
 - `android/` project WebView Android (package `id.mykiw.leotown`), default landscape.
 - `.github/workflows/build-apk.yml` build APK release di cloud.
 

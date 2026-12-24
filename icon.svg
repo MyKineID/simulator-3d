@@ -1,21 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <rect width="256" height="256" rx="56" fill="#1e1e1f"/>
-  <rect x="14" y="14" width="228" height="228" rx="44" fill="#14242a"/>
-  <rect x="22" y="200" width="212" height="10" fill="#3c8527"/>
-  <rect x="66" y="118" width="44" height="82" fill="#3c8527"/>
-  <rect x="114" y="78" width="46" height="122" fill="#a0e081"/>
-  <rect x="164" y="132" width="34" height="68" fill="#3c8527"/>
-  <rect x="124" y="92" width="12" height="12" fill="#14242a"/>
-  <rect x="142" y="92" width="8" height="12" fill="#14242a"/>
-  <rect x="124" y="114" width="26" height="10" fill="#14242a"/>
-  <rect x="124" y="138" width="12" height="12" fill="#14242a"/>
-  <rect x="142" y="138" width="8" height="12" fill="#14242a"/>
-  <rect x="76" y="132" width="10" height="10" fill="#14242a"/>
-  <rect x="92" y="132" width="10" height="10" fill="#14242a"/>
-  <rect x="76" y="152" width="26" height="8" fill="#14242a"/>
-  <rect x="172" y="146" width="8" height="8" fill="#14242a"/>
-  <rect x="184" y="146" width="8" height="8" fill="#14242a"/>
-  <rect x="172" y="164" width="20" height="8" fill="#14242a"/>
-  <rect x="116" y="46" width="6" height="34" fill="#a0e081"/>
-  <rect x="112" y="42" width="14" height="10" fill="#6cf2ff"/>
+  <!-- Ore UI beveled button tile -->
+  <rect x="20" y="20" width="216" height="216" fill="#1d4d13"/>
+  <rect x="20" y="20" width="216" height="204" fill="#3c8527"/>
+  <rect x="20" y="20" width="216" height="22" fill="#639d52"/>
+  <rect x="20" y="20" width="22" height="204" fill="#639d52"/>
+  <rect x="26" y="26" width="204" height="192" fill="#2f6d20"/>
+  <rect x="26" y="26" width="204" height="14" fill="#4f9440"/>
+  <!-- pixel sea -->
+  <rect x="40" y="168" width="176" height="36" fill="#1d6fb8"/>
+  <rect x="40" y="168" width="176" height="6" fill="#48b7ff"/>
+  <rect x="62" y="180" width="26" height="6" fill="#6cf2ff"/>
+  <rect x="150" y="186" width="30" height="6" fill="#6cf2ff"/>
+  <!-- pixel island -->
+  <rect x="64" y="150" width="128" height="18" fill="#a0e081"/>
+  <rect x="82" y="132" width="92" height="18" fill="#6cc349"/>
+  <rect x="104" y="114" width="48" height="18" fill="#6cc349"/>
+  <!-- house -->
+  <rect x="108" y="70" width="40" height="14" fill="#ca3636"/>
+  <rect x="98" y="84" width="60" height="14" fill="#ca3636"/>
+  <rect x="88" y="98" width="80" height="16" fill="#ff8a8a"/>
+  <rect x="96" y="114" width="64" height="40" fill="#f3ead6"/>
+  <rect x="96" y="114" width="64" height="8" fill="#ffffff"/>
+  <rect x="120" y="126" width="16" height="28" fill="#6b4a2f"/>
+  <rect x="104" y="122" width="12" height="14" fill="#ffc42b"/>
+  <rect x="140" y="122" width="12" height="14" fill="#ffc42b"/>
+  <!-- flag / pin -->
+  <rect x="168" y="62" width="8" height="42" fill="#f3ead6"/>
+  <rect x="176" y="62" width="26" height="18" fill="#6cf2ff"/>
+  <rect x="176" y="62" width="26" height="6" fill="#ffffff"/>
+  <!-- plus/star pixel accent -->
+  <rect x="56" y="92" width="14" height="14" fill="#ffc42b"/>
+  <rect x="60" y="86" width="6" height="6" fill="#ffe08a"/>
+  <rect x="60" y="106" width="6" height="6" fill="#ffe08a"/>
 </svg>

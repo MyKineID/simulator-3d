@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/assets/fonts
           cp index.html three.min.js android/app/src/main/assets/
+          cp assets/map-data.js android/app/src/main/assets/assets/
           cp assets/fonts/* android/app/src/main/assets/assets/fonts/
 
       - name: Build release APK
