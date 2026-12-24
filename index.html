@@ -58,31 +58,33 @@
   #goal .txt { font-size:12px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #goal .rw { font-size:11px; color:var(--lime); white-space:nowrap; }
 
-  #side-btns { position:fixed; right:calc(var(--sR) + 8px); bottom:calc(var(--dock-h, 142px) + var(--sB) + 8px); display:flex; flex-direction:column; align-items:flex-end; gap:6px; z-index:22; }
-  #side-btns .cam-group { display:flex; border:2px solid var(--line); box-shadow:0 3px 0 rgba(0,0,0,.3); }
-  #side-btns .cam-group .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:10px; border:0; border-right:2px solid var(--line); box-shadow: inset 0 2px 0 #6d6d6e, inset 0 -2px 0 #5a5b5c; }
-  #side-btns .cam-group .ore-btn:last-child { border-right:0; }
-  #side-btns .cam-group .ore-btn:active { transform:none; background:#313233; box-shadow: inset 0 2px 0 #5a5b5c, inset 0 -1px 0 #464747; }
-  #side-btns .act-group { display:flex; gap:5px; width:132px; }
-  #side-btns .act-group .ore-btn { flex:1; height:44px; min-height:44px; padding:0 6px; font-size:11px; }
+  #side-btns { position:fixed; right:calc(var(--sR) + 6px); top:calc(var(--hud-h, 40px) + (100vh - var(--hud-h, 40px) - var(--dock-h, 104px)) / 2); transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:104px; padding:4px; background:rgba(36,36,37,.92); border:2px solid var(--line); box-shadow:0 3px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.06); z-index:22; }
+  #side-btns .side-row { display:flex; gap:4px; width:100%; }
+  #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:9.5px; }
+  #side-btns .side-row .ore-btn { flex:1; min-width:0; }
+  #side-btns #btn-walk { width:100%; font-size:11px; }
+  #zoom-slider { width:100%; height:32px; display:flex; align-items:center; gap:5px; padding:0 2px; touch-action:none; cursor:pointer; color:#e6e8eb; font-family:var(--font-ui); font-size:12px; font-weight:600; user-select:none; }
+  #zoom-slider .zs-track { position:relative; flex:1; height:8px; background:#1e1e1f; border:1px solid #58585a; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  #zoom-slider .zs-fill { position:absolute; left:0; top:0; bottom:0; background:var(--primary); }
+  #zoom-slider .zs-thumb { position:absolute; top:50%; width:12px; height:20px; margin-left:-6px; transform:translateY(-50%); background:#d0d1d4; border:2px solid var(--line); box-shadow: inset 0 2px 0 #fff; }
+  #zoom-slider:focus-visible { outline:2px solid var(--gold); outline-offset:1px; }
 
   /* Dock: category tabs above, item bar at the very bottom */
   #dock { position:fixed; left:0; right:0; bottom:0; background:transparent; border:0; box-shadow:none; z-index:25; padding:0; }
-  #tabs { display:grid; grid-template-columns:repeat(3, minmax(0, 160px)); justify-content:center; gap:0; margin:0; padding:8px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
-  .tab { position:relative; min-height:44px; padding:6px 10px; font-size:12px; font-weight:500; letter-spacing:.2px; background:#2c2d2e; color:#cfd0d3; border:2px solid var(--line); border-bottom:0; box-shadow: inset 0 2px 0 #48494a; white-space:nowrap; }
+  #tabs { display:grid; grid-template-columns:repeat(3, minmax(0, 160px)); justify-content:center; gap:0; margin:0; padding:6px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
+  .tab { position:relative; min-height:38px; padding:4px 10px; font-size:11px; font-weight:500; letter-spacing:.2px; background:#2c2d2e; color:#cfd0d3; border:2px solid var(--line); border-bottom:0; box-shadow: inset 0 2px 0 #48494a; white-space:nowrap; }
   .tab + .tab { border-left-width:0; }
   .tab:hover { background:#3c3d3f; color:#fff; }
   .tab:focus-visible { z-index:2; outline:2px solid var(--gold); outline-offset:-2px; }
   .tab.active { z-index:1; background:var(--primary); color:#fff; border-color:var(--line); box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
-  #cards { display:flex; gap:8px; overflow-x:auto; padding:8px calc(var(--sR) + 10px) calc(var(--sB) + 8px) calc(var(--sL) + 10px); background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); scrollbar-width:thin; touch-action:pan-x; }
+  #cards { display:flex; gap:7px; overflow-x:auto; padding:6px calc(var(--sR) + 10px) calc(var(--sB) + 6px) calc(var(--sL) + 10px); background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); scrollbar-width:thin; touch-action:pan-x; }
   #cards::-webkit-scrollbar { height:5px; }
   #cards::-webkit-scrollbar-thumb { background:#58585a; }
-  .card { position:relative; flex:none; width:112px; min-height:92px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
+  .card { position:relative; flex:none; width:104px; min-height:76px; padding:5px 6px 5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
   .card:hover { background:#48494a; }
   .card:focus-visible { z-index:2; outline:2px solid var(--gold); outline-offset:-2px; }
   .card.selected { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #1d4d13, 0 0 0 2px var(--lime); }
-  .card svg, .card .swatch { width:34px; height:34px; flex:none; image-rendering:pixelated; }
-  .card .swatch { border:2px solid var(--line); display:grid; place-items:center; font-family:'OreTen', sans-serif; font-size:15px; color:#14242a; }
+  .card svg, .card .swatch { width:30px; height:30px; flex:none; image-rendering:pixelated; }
   .card .nm { font-size:11px; font-weight:500; line-height:1.2; }
   .card .cost { font-size:10px; font-weight:600; color:#ffe08a; line-height:1.2; }
   .card .sub { font-size:9.5px; color:var(--muted); line-height:1.25; }
@@ -172,15 +174,14 @@
     #goal .tag { font-size:10px; }
     #goal .txt { font-size:11px; }
     #goal .rw { display:none; }
-    #tabs { width:100%; grid-template-columns:repeat(3, minmax(0, 170px)); justify-content:center; padding:6px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
-    .tab { min-height:44px; padding:4px 8px; font-size:11px; }
-    #cards { justify-content:center; align-items:center; gap:6px; padding:6px calc(var(--sR) + 10px) calc(var(--sB) + 6px) calc(var(--sL) + 10px); border-top-width:2px; }
-    .card { flex:1 1 0; width:auto; min-width:96px; max-width:190px; min-height:62px; height:62px; padding:4px 5px; gap:2px; justify-content:center; }
-    .card svg, .card .swatch { width:24px; height:24px; }
-    .card .nm { font-size:10.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-    .card .cost { font-size:9.5px; }
+    #tabs { width:100%; grid-template-columns:repeat(3, minmax(0, 170px)); justify-content:center; padding:4px calc(var(--sR) + 10px) 0 calc(var(--sL) + 10px); }
+    .tab { min-height:34px; padding:2px 8px; font-size:10.5px; }
+    #cards { justify-content:center; align-items:center; gap:6px; padding:4px calc(var(--sR) + 10px) calc(var(--sB) + 4px) calc(var(--sL) + 10px); border-top-width:2px; }
+    .card { flex:1 1 0; width:auto; min-width:90px; max-width:176px; min-height:54px; height:54px; padding:3px 5px; gap:1px; justify-content:center; }
+    .card svg, .card .swatch { width:22px; height:22px; }
+    .card .nm { font-size:10px; line-height:1.12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .card .cost { font-size:9px; }
     .card .sub { display:none; }
-    #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); }
     #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:11px; max-width:min(90vw, 380px); }
     .modal { padding:10px 12px; }
     #title .modal, #menu .modal { width:min(480px, 96vw); }
@@ -232,16 +233,17 @@
   <div id="goal" class="ore-panel"><span class="tag">TARGET</span><span class="txt" id="goal-txt">-</span><span class="rw" id="goal-rw"></span></div>
 </header>
 
-<div id="side-btns">
-  <div class="cam-group" role="group" aria-label="Kontrol kamera">
+<div id="side-btns" aria-label="Kontrol kamera dan aksi">
+  <div class="side-row">
     <button class="ore-btn" id="btn-rot" aria-label="Putar kamera 90 derajat" title="Putar kamera">ROT</button>
-    <button class="ore-btn" id="btn-zin" aria-label="Perbesar kamera" title="Perbesar">+</button>
-    <button class="ore-btn" id="btn-zout" aria-label="Perkecil kamera" title="Perkecil">-</button>
-  </div>
-  <div class="act-group">
-    <button class="ore-btn primary" id="btn-walk" aria-label="Masuk mode jalan orang pertama" title="Jalan (FPS)">JALAN</button>
     <button class="ore-btn" id="btn-menu" aria-label="Buka menu jeda" title="Menu">MENU</button>
   </div>
+  <div id="zoom-slider" role="slider" aria-label="Zoom kamera" aria-valuemin="0.25" aria-valuemax="3" aria-valuenow="1.8" tabindex="0">
+    <span class="zs-minus" aria-hidden="true">-</span>
+    <div class="zs-track"><div class="zs-fill"></div><div class="zs-thumb"></div></div>
+    <span class="zs-plus" aria-hidden="true">+</span>
+  </div>
+  <button class="ore-btn primary" id="btn-walk" aria-label="Masuk mode jalan orang pertama" title="Jalan (FPS)">JALAN</button>
 </div>
 
 <div id="fps-ui" aria-hidden="true">
@@ -781,7 +783,7 @@ function computeIslandGeo(id) {
       let ok = true;
       for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!landMask[idx(gx + i, gz + j)]) { ok = false; break; }
       if (!ok) continue;
-      if (nearR > 0 && !waterNear(gx, gz, nearR)) continue;
+      if (nearR > 0 && !waterNear(gx + 1, gz, nearR)) continue;
       const d = Math.hypot(gx + 2 - cx, gz + 2 - cz);
       if (d < bestD) { bestD = d; anchor = [gx, gz]; }
     }
@@ -1093,11 +1095,11 @@ const motes = (() => {
 // ---------------------------------------------------------------------------
 function addRoadOverlays(g) {
   const pipe = new THREE.Group(), cable = new THREE.Group();
-  // flush markings only: clean water and power actually run underground
-  addBox(pipe, 0.045, 0.012, 0.86, M.pipeBlue, -0.37, 0.073, 0, false);
-  addBox(pipe, 0.11, 0.018, 0.11, M.pipeHi, -0.37, 0.076, 0, false);
-  addBox(cable, 0.04, 0.012, 0.86, M.wireYellow, 0.37, 0.073, 0, false);
-  addBox(cable, 0.09, 0.018, 0.09, M.dark, 0.37, 0.076, 0, false);
+  // buried utilities: only a small flush valve cover / junction dot shows on the road
+  addBox(pipe, 0.1, 0.014, 0.1, M.pipeBlue, -0.35, 0.073, 0, false);
+  addBox(pipe, 0.055, 0.014, 0.055, M.pipeHi, -0.35, 0.076, 0, false);
+  addBox(cable, 0.1, 0.014, 0.1, M.dark, 0.35, 0.073, 0, false);
+  addBox(cable, 0.05, 0.014, 0.05, M.wireYellow, 0.35, 0.076, 0, false);
   g.add(pipe, cable);
   pipe.visible = false; cable.visible = false;
   g.userData.pipeMesh = pipe; g.userData.cableMesh = cable;
@@ -1107,10 +1109,12 @@ function buildMesh(type) {
   const g = new THREE.Group();
   if (type === 'road') {
     addBox(g, 0.99, 0.06, 0.99, M.road, 0, 0.03, 0, false);
-    addBox(g, 0.36, 0.012, 0.11, M.line, 0, 0.067, 0.24, false);
-    addBox(g, 0.36, 0.012, 0.11, M.line, 0, 0.067, -0.24, false);
-    addBox(g, 0.04, 0.012, 0.98, M.curb, 0.46, 0.067, 0, false);
-    addBox(g, 0.04, 0.012, 0.98, M.curb, -0.46, 0.067, 0, false);
+    // centre lane dashes run along local Z; tiles are rotated to follow the road direction
+    const lane = new THREE.Group();
+    addBox(lane, 0.075, 0.012, 0.3, M.line, 0, 0.067, -0.22, false);
+    addBox(lane, 0.075, 0.012, 0.3, M.line, 0, 0.067, 0.22, false);
+    g.add(lane);
+    g.userData.lane = lane;
     addRoadOverlays(g);
   } else if (type === 'pipe') {
     // low-profile underground water valve hatch
@@ -1473,6 +1477,17 @@ function reorientBuildings() {
   }
 }
 
+function refreshRoadTiles() {
+  for (const cell of cells) {
+    if (!cell || cell.type !== 'road' || !cell.group) continue;
+    const isRoad = (x, z) => inGrid(x, z) && cells[idx(x, z)] && cells[idx(x, z)].type === 'road';
+    const h = isRoad(cell.gx - 1, cell.gz) || isRoad(cell.gx + 1, cell.gz);
+    const v = isRoad(cell.gx, cell.gz - 1) || isRoad(cell.gx, cell.gz + 1);
+    cell.group.rotation.y = (h && !v) ? Math.PI / 2 : 0;
+    if (cell.group.userData.lane) cell.group.userData.lane.visible = !(h && v);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Cell placement / removal
 // ---------------------------------------------------------------------------
@@ -1538,7 +1553,7 @@ function growZoneCell(cell) {
 // Game state, save, events
 // ---------------------------------------------------------------------------
 const START_COINS = 240, START_DATA = 45;
-const SAVE_KEY = 'leotown-save-v2';
+const SAVE_KEY = 'leotown-save-v3';
 let state = 'title';
 let coins = START_COINS, data = START_DATA;
 let cityLevel = 1, objectiveIndex = 0, happyBoost = 0;
@@ -1811,6 +1826,7 @@ function loadGame() {
       }
     }
     reorientBuildings();
+    refreshRoadTiles();
     return true;
   } catch { return false; }
 }
@@ -1978,6 +1994,7 @@ function tryPlace(gx, gz) {
 }
 function afterGridChange() {
   reorientBuildings();
+  refreshRoadTiles();
   refreshStats();
   refreshGhost();
   saveGame();
@@ -2272,7 +2289,7 @@ function updateWalk(dt) {
 function enterWalk() {
   if (state !== 'playing' || mode === 'walk') return;
   const [ax, az] = currentIsland.anchor;
-  if (!walkableAt(walk.x, walk.z)) { walk.x = ax + 1 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = Math.PI / 2; }
+  if (!walkableAt(walk.x, walk.z)) { walk.x = ax + 2 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = 0; }
   mode = 'walk'; activeCamera = fpsCamera;
   document.body.classList.add('walking');
   avatarHead.visible = false; fpHands.visible = true;
@@ -2452,24 +2469,39 @@ function handleTap(clientX, clientY) {
 }
 
 $('btn-rot').addEventListener('click', () => { camAngle += Math.PI / 2; camDirty = true; clickSound(); });
-function bindZoomButton(id, dir) {
-  const el = $(id);
-  const step = () => { camZoomTarget = clamp(camZoomTarget * (dir > 0 ? 1.2 : 1 / 1.2), 0.25, 3.0); clickSound(); };
-  el.addEventListener('pointerdown', e => {
-    if (e.button && e.button !== 0) return;
-    unlockAudio();
-    step();
-    zoomHoldDir = dir;
-    zoomHoldDelay = 0.22;
-  });
-  const stopHold = () => { if (zoomHoldDir === dir) zoomHoldDir = 0; };
-  el.addEventListener('pointerup', stopHold);
-  el.addEventListener('pointercancel', stopHold);
-  el.addEventListener('pointerleave', stopHold);
-  el.addEventListener('click', e => { if (e.detail === 0) step(); });
+const zoomSliderEl = $('zoom-slider');
+const zoomThumbEl = zoomSliderEl.querySelector('.zs-thumb');
+const zoomFillEl = zoomSliderEl.querySelector('.zs-fill');
+const zoomTrackEl = zoomSliderEl.querySelector('.zs-track');
+let zoomSliderDrag = false, lastSliderT = -1;
+function updateZoomSliderUI(force) {
+  const min = 0.25, max = 3.0;
+  const t = clamp(Math.log(camZoomTarget / min) / Math.log(max / min), 0, 1);
+  if (!force && Math.abs(t - lastSliderT) < 0.0005) return;
+  lastSliderT = t;
+  zoomFillEl.style.width = `${(t * 100).toFixed(2)}%`;
+  zoomThumbEl.style.left = `${(t * 100).toFixed(2)}%`;
+  zoomSliderEl.setAttribute('aria-valuenow', camZoomTarget.toFixed(2));
 }
-bindZoomButton('btn-zin', 1);
-bindZoomButton('btn-zout', -1);
+function setZoomFromPointer(clientX) {
+  const rect = zoomTrackEl.getBoundingClientRect();
+  const t = clamp((clientX - rect.left) / rect.width, 0, 1);
+  camZoomTarget = 0.25 * Math.pow(3.0 / 0.25, t);
+  updateZoomSliderUI();
+}
+zoomSliderEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); unlockAudio();
+  try { zoomSliderEl.setPointerCapture(e.pointerId); } catch {}
+  zoomSliderDrag = true; setZoomFromPointer(e.clientX);
+});
+zoomSliderEl.addEventListener('pointermove', e => { if (zoomSliderDrag) setZoomFromPointer(e.clientX); });
+const endZoomDrag = e => { if (!zoomSliderDrag) return; zoomSliderDrag = false; clickSound(); };
+zoomSliderEl.addEventListener('pointerup', endZoomDrag);
+zoomSliderEl.addEventListener('pointercancel', () => { zoomSliderDrag = false; });
+zoomSliderEl.addEventListener('keydown', e => {
+  if (e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'Equal') { e.preventDefault(); e.stopPropagation(); camZoomTarget = clamp(camZoomTarget * 1.15, 0.25, 3.0); updateZoomSliderUI(); }
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowDown' || e.code === 'Minus') { e.preventDefault(); e.stopPropagation(); camZoomTarget = clamp(camZoomTarget / 1.15, 0.25, 3.0); updateZoomSliderUI(); }
+});
 
 const keys = new Set();
 addEventListener('keydown', e => {
@@ -2531,24 +2563,26 @@ function initNewCity() {
   coins = START_COINS; data = START_DATA; cityLevel = 1; objectiveIndex = 0; happyBoost = 0;
   tool = null; inspect = null; activeTab = 'jaringan';
   const [ax, az] = currentIsland.anchor;
-  // compact 4x4 starter town inside the island core:
-  // watertower | road | road | solar
-  // hall       | road | road | house
-  createCell(ax, az, 'watertower', { level:1 });
+  // compact 4x4 starter town with a proper straight street:
+  //  .  WT   |  .  solar
+  //  .  .   R   .
+  //  .  hall R   .
+  //  .  .   R   house
+  createCell(ax + 1, az, 'watertower', { level:1 });
   createCell(ax + 3, az, 'solar', { level:1 });
-  createCell(ax, az + 1, 'hall', { level:1 });
-  for (const [x, z] of [[ax + 1, az], [ax + 2, az], [ax + 1, az + 1], [ax + 2, az + 1]]) {
-    createCell(x, z, 'road', {});
-    const c = cells[idx(x, z)];
+  createCell(ax + 1, az + 2, 'hall', { level:1 });
+  for (let z = az; z <= az + 3; z++) {
+    createCell(ax + 2, z, 'road', {});
+    const c = cells[idx(ax + 2, z)];
     c.pipe = true; c.cable = true;
     if (c.group.userData.pipeMesh) c.group.userData.pipeMesh.visible = true;
     if (c.group.userData.cableMesh) c.group.userData.cableMesh.visible = true;
   }
-  createCell(ax + 3, az + 1, 'house', { zone:'r', level:1 });
+  createCell(ax + 3, az + 2, 'house', { zone:'r', level:1 });
   starterCenter.set(ax + 2 - HALF, 0, az + 2 - HALF);
-  // place the 3D character on the starter road
-  walk.x = ax + 1 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = Math.PI / 2; walk.pitch = -0.02;
+  walk.x = ax + 2 - HALF + 0.5; walk.z = az + 1 - HALF + 0.5; walk.yaw = 0; walk.pitch = -0.02;
   reorientBuildings();
+  refreshRoadTiles();
   refreshStats();
 }
 function startNewGame(islandId) {
@@ -2651,6 +2685,8 @@ $('inspect').addEventListener('pointerdown', e => { if (e.target === $('inspect'
 function syncDockHeight() {
   const h = $('dock').offsetHeight;
   if (h > 0) document.documentElement.style.setProperty('--dock-h', `${h}px`);
+  const hudH = $('hud').offsetHeight + 10;
+  document.documentElement.style.setProperty('--hud-h', `${hudH}px`);
   camDirty = true;
   updateCamera();
 }
@@ -2720,6 +2756,7 @@ function updateVisuals(dt) {
     if (Math.abs(happyBoost) < 0.05) happyBoost = 0;
   }
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').className = ''; }
+  updateZoomSliderUI(false);
   if (zoomHoldDir !== 0 && state === 'playing' && mode === 'build') {
     if (zoomHoldDelay > 0) zoomHoldDelay -= dt;
     else camZoomTarget = clamp(camZoomTarget * Math.pow(1.9, zoomHoldDir * dt), 0.25, 3.0);
