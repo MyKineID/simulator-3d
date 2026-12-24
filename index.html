@@ -197,7 +197,9 @@
 </head>
 <body>
 
-<header id="hud" aria-label="Status kota">
+<main id="stage" aria-label="Area permainan 3D"></main>
+
+<header id="hud" aria-label="Status negara">
   <div id="res-row" aria-live="off">
     <span class="brand" aria-hidden="true">LEOTOWN</span>
     <div class="chip good" title="Pulau yang dipilih"><span class="val" id="h-island">-</span><span class="lbl">PULAU</span></div>
@@ -305,7 +307,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.prepend(renderer.domElement);
+$('stage').prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b171d);
