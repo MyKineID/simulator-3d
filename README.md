@@ -18,7 +18,9 @@ Mode jalan (FPS):
 - Kamu jalan sebagai karakter 3D; tangan dan badan karakter kelihatan dari sudut mata pertama.
 
 Isi game:
-- Peta Indonesia asli dari GeoJSON batas wilayah, digambar skala 1:1. Peta pilih pulau tampil sebagai daratan bersih tanpa garis sungai. Di terrain pulau hanya sungai utama yang digambar (kapuas, Barito, Mahakam, Batang Hari, Musi, Mamberamo, Digul, dll) supaya tidak ramai.
+- Peta Indonesia asli dari GeoJSON batas wilayah, digambar skala 1:1. Peta pilih pulau tampil sebagai daratan bersih tanpa garis sungai.
+- Sungai utama di terrain dibuat lebar dan mengalir sampai laut, dengan muara yang melebar dan warna air sungai berbeda dari laut. Menara Air (pompa) menyerap air sungai/laut di dekatnya jadi air bersih, lalu mengalirkannya lewat pipa bawah tanah.
+- Pipa air dan kabel listrik berjalan bawah tanah; di jalan hanya ada marka tipis, di lahan kosong berupa tutup/katup rendah.
 - 7 wilayah Indonesia yang bisa dipilih: Sumatera, Jawa, Kalimantan, Sulawesi, Papua, Bali & Nusa Tenggara, Maluku. Masing-masing punya bentuk pulau dan bonus sendiri.
 - Ikon pixel Ore UI untuk resource HUD, kartu alat, zona, bangunan, dan ikon aplikasi.
 - 3 zona dengan 3 tier bangunan: Perumahan (Rumah Petak, Blok Apartemen, Menara Hunian), Komersial (Kios, Ruko Digital, Mal Siber), Industri (Bengkel, Pabrik, Pusat Fabrikasi).

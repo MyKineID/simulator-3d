@@ -62,21 +62,24 @@
   #side-btns .ore-btn { width:44px; height:44px; min-height:44px; padding:0; font-size:11px; }
 
   /* Dock */
-  #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:6px calc(var(--sR) + 8px) calc(var(--sB) + 8px) calc(var(--sL) + 8px); }
-  #tabs { display:flex; gap:4px; padding-bottom:6px; }
-  .tab { flex:1 1 0; max-width:220px; min-height:44px; padding:6px 8px; font-size:12px; font-weight:600; letter-spacing:.2px; background:#3a3b3c; color:#d5d6d9; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657; }
-  .tab:hover { background:#48494a; }
-  .tab.active { background:var(--primary); color:#fff; box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
-  #cards { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 5px; scrollbar-width:thin; touch-action:pan-x; }
+  #dock { position:fixed; left:0; right:0; bottom:0; background:var(--panel-dark); border-top:3px solid var(--line); box-shadow: inset 0 2px 0 rgba(255,255,255,.06); z-index:25; padding:8px calc(var(--sR) + 10px) calc(var(--sB) + 8px) calc(var(--sL) + 10px); }
+  #tabs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0; max-width:540px; margin:0 0 8px; }
+  .tab { position:relative; min-height:44px; padding:6px 10px; font-size:12px; font-weight:600; letter-spacing:.2px; background:#343536; color:#cfd0d3; border:2px solid var(--line); box-shadow: inset 0 2px 0 #4d4e50, inset 0 -2px 0 #262728; white-space:nowrap; }
+  .tab + .tab { border-left-width:0; }
+  .tab:hover { background:#444547; color:#fff; }
+  .tab:focus-visible { z-index:2; outline:2px solid var(--gold); outline-offset:-2px; }
+  .tab.active { z-index:1; background:var(--primary); color:#fff; box-shadow: inset 0 2px 0 var(--primary-hi), inset 0 -2px 0 var(--primary-lo); }
+  #cards { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 4px; scrollbar-width:thin; touch-action:pan-x; }
   #cards::-webkit-scrollbar { height:5px; }
   #cards::-webkit-scrollbar-thumb { background:#58585a; }
-  .card { flex:none; width:104px; min-height:88px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
+  .card { position:relative; flex:none; width:112px; min-height:92px; padding:7px 6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:#3a3b3c; border:2px solid var(--line); box-shadow: inset 0 2px 0 #555657, inset 0 -2px 0 #2a2b2c; color:#fff; text-align:center; }
   .card:hover { background:#48494a; }
+  .card:focus-visible { z-index:2; outline:2px solid var(--gold); outline-offset:-2px; }
   .card.selected { background:#2a641c; box-shadow: inset 0 2px 0 #7fa277, inset 0 -2px 0 #1d4d13, 0 0 0 2px var(--lime); }
   .card svg, .card .swatch { width:34px; height:34px; flex:none; image-rendering:pixelated; }
   .card .swatch { border:2px solid var(--line); display:grid; place-items:center; font-family:'OreTen', sans-serif; font-size:15px; color:#14242a; }
-  .card .nm { font-size:11px; font-weight:600; line-height:1.2; }
-  .card .cost { font-size:10px; color:#ffe08a; line-height:1.2; }
+  .card .nm { font-size:11px; font-weight:500; line-height:1.2; }
+  .card .cost { font-size:10px; font-weight:600; color:#ffe08a; line-height:1.2; }
   .card .sub { font-size:9.5px; color:var(--muted); line-height:1.25; }
 
   #toast { position:fixed; left:50%; bottom:calc(var(--dock-h, 142px) + var(--sB) + 14px); transform:translate(-50%, 6px); max-width:min(92vw, 460px); padding:8px 13px; background:var(--panel); border:2px solid var(--line); box-shadow:0 4px 0 rgba(0,0,0,.3); font-size:12px; line-height:1.45; opacity:0; transition:opacity .15s, transform .15s; pointer-events:none; z-index:40; text-align:center; }
@@ -164,14 +167,14 @@
     #goal .tag { font-size:10px; }
     #goal .txt { font-size:11px; }
     #goal .rw { display:none; }
-    #dock { display:flex; align-items:center; gap:6px; padding:6px calc(var(--sR) + 6px) calc(var(--sB) + 6px) calc(var(--sL) + 6px); }
-    #tabs { flex:0 0 auto; padding:0; gap:4px; }
-    .tab { flex:0 0 auto; max-width:none; min-height:44px; padding:4px 10px; font-size:11px; }
-    #cards { flex:1; min-width:0; padding:1px 2px 3px; gap:5px; align-items:center; }
-    .card { width:86px; min-height:58px; height:58px; padding:3px 4px; gap:1px; justify-content:center; }
-    .card svg, .card .swatch { width:20px; height:20px; }
-    .card .nm { font-size:10px; }
-    .card .cost { font-size:10px; }
+    #dock { display:flex; align-items:center; gap:10px; padding:6px calc(var(--sR) + 10px) calc(var(--sB) + 6px) calc(var(--sL) + 10px); }
+    #tabs { flex:0 0 auto; display:grid; grid-template-columns:repeat(3, 86px); max-width:none; margin:0; gap:0; }
+    .tab { min-height:44px; padding:4px 6px; font-size:11px; }
+    #cards { flex:1; min-width:0; padding:2px 2px 2px 10px; border-left:2px solid #3c3d3f; gap:6px; align-items:center; }
+    .card { width:98px; min-height:62px; height:62px; padding:4px 5px; gap:2px; justify-content:center; }
+    .card svg, .card .swatch { width:24px; height:24px; }
+    .card .nm { font-size:10.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .card .cost { font-size:9.5px; }
     .card .sub { display:none; }
     #side-btns { bottom:calc(var(--dock-h) + var(--sB) + 6px); grid-template-columns:repeat(2, 44px); gap:5px; }
     #toast { bottom:calc(var(--dock-h) + var(--sB) + 8px); padding:5px 9px; font-size:11px; max-width:min(90vw, 380px); }
@@ -317,24 +320,34 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('stage').prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b171d);
-scene.fog = new THREE.Fog(0x0b171d, 34, 72);
+scene.background = new THREE.Color(0x0f222d);
+scene.fog = new THREE.Fog(0x0f222d, 38, 86);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x1a2a24, 1.35));
-const sun = new THREE.DirectionalLight(0xffe6bd, 2.2);
-sun.position.set(11, 20, 9);
+const hemi = new THREE.HemisphereLight(0xcfeaff, 0x263a30, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d4, 2.35);
+const SUN_OFFSET = new THREE.Vector3(14, 24, 11);
+sun.position.copy(SUN_OFFSET);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
-sun.shadow.bias = -0.001;
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 2, far: 72 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.03;
+sun.shadow.radius = 2.4;
 scene.add(sun);
 scene.add(sun.target);
+// cool sky rim/fill from opposite side so shaded walls keep form without costing shadows
+const fillLight = new THREE.DirectionalLight(0x88c8ff, 0.55);
+fillLight.position.set(-14, 10, -12);
+scene.add(fillLight);
 
 // ---------------------------------------------------------------------------
 // Grid, zones, definitions
@@ -372,10 +385,10 @@ const ZONES = {
 
 const DEFS = {
   road:   { name:'Jalan', cat:'jaringan', cost:10, network:true, desc:'Penghubung bangunan. Bisa dipasangi pipa dan kabel.' },
-  pipe:   { name:'Pipa Air', cat:'jaringan', cost:6, network:true, node:'water', desc:'Mengalirkan air dari Menara Air. Bisa di jalan atau lahan kosong.' },
-  cable:  { name:'Kabel Listrik', cat:'jaringan', cost:6, network:true, node:'power', desc:'Mengalirkan listrik dari Panel Surya. Bisa di jalan atau lahan kosong.' },
+  pipe:   { name:'Pipa Air', cat:'jaringan', cost:6, network:true, node:'water', desc:'Pipa air bersih bawah tanah dari pompa sungai. Bisa di jalan atau lahan kosong.' },
+  cable:  { name:'Kabel Listrik', cat:'jaringan', cost:6, network:true, node:'power', desc:'Kabel listrik bawah tanah dari Panel Surya. Bisa di jalan atau lahan kosong.' },
   solar:  { name:'Panel Surya', cat:'fasilitas', cost:100, energyCap:25, source:'power', upgradeable:true, height:0.5, desc:'Sumber listrik. Sambungkan kabel di sebelahnya.' },
-  watertower: { name:'Menara Air', cat:'fasilitas', cost:80, waterCap:30, source:'water', upgradeable:true, height:0.95, desc:'Sumber air. Sambungkan pipa di sebelahnya.' },
+  watertower: { name:'Menara Air', cat:'fasilitas', cost:80, waterCap:30, source:'water', upgradeable:true, height:0.95, desc:'Pompa air sungai. Taruh dekat sungai atau laut, sambungkan pipa bawah tanah.' },
   park:   { name:'Taman', cat:'fasilitas', cost:50, happyAura:7, upgradeable:true, height:0.85, desc:'Menaikkan kebahagiaan warga sekitar.' },
   hall:   { name:'Balai Kota', cat:'hall', cost:0, income:5, pop:2, energyCap:30, waterCap:30, sellable:false, upgradeable:false, height:2.15, desc:'Pusat kota.' },
   zone_r: { name:'Zona Perumahan', cat:'zona', zone:'r', cost:55, network:false, desc:'Lahan yang tumbuh jadi rumah, apartemen, lalu menara hunian.' },
@@ -406,16 +419,16 @@ const TOOL_SUMMARY = {
 
 // Ore UI pixel icon set: crisp 16x16 tiles, 1px dark outline, bevel highlight & shadow.
 const OREC = {
-  k:'#1e1e1f', w:'#ffffff', w2:'#d0d1d4', w3:'#b1b2b5',
+  k:'#1e1e1f', w:'#ffffff', w2:'#d0d1d4', w3:'#9b9b9c',
   g:'#3c8527', gh:'#639d52', gl:'#a0e081', gd:'#1d4d13', gdd:'#12350d',
   b:'#2e6be5', bh:'#6fa0ff', bl:'#48b7ff', bd:'#163a66', bdd:'#0d2542',
-  y:'#ffc42b', yh:'#ffe08a', yd:'#b37d00', ydd:'#6d4b00',
-  r:'#ca3636', rh:'#ff8a8a', rd:'#ad1d1d', rdd:'#6e1111',
-  gray:'#48494a', grayh:'#9b9b9c', grayd:'#313233', graydd:'#242425',
-  cream:'#f3ead6', creamd:'#c9bfa6', skin:'#f1c27d', skinh:'#ffd9a8', skind:'#c08a4c',
+  y:'#ffc42b', yh:'#ffe08a', yl:'#ffe08a', yd:'#b37d00', ydd:'#6d4b00',
+  r:'#ca3636', rh:'#e86a6a', rd:'#8f1f1f', rdd:'#5c1212',
+  gray:'#48494a', grayh:'#7c7d80', grayd:'#313233', graydd:'#242425',
+  cream:'#f3ead6', creamd:'#cbbda0', skin:'#f1c27d', skinh:'#ffd9a8', skind:'#c08a4c',
   brown:'#6b4a2f', brownh:'#8a6242', brownd:'#3f2a18',
   cyan:'#6cf2ff', cyand:'#1d6f8a', cyandd:'#0d3a4a', pink:'#ff7ad9', pinkd:'#8a2e75',
-  orange:'#f77f00', oranged:'#9c4c00', teal:'#2a9d8f', teald:'#165e56', brick:'#b5651d', brickd:'#6e3a0e'
+  orange:'#e58927', oranged:'#9c5008', teal:'#2a9d8f', teald:'#165e56', brick:'#b55a2c', brickd:'#6e3214'
 };
 const P = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const svg16 = (...parts) => `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${parts.join('')}</svg>`;
@@ -424,6 +437,16 @@ function oreTile(base, hi, sh, ...inner) {
     P(1,1,14,14,OREC.k),
     P(2,2,12,12,sh), P(2,2,11,11,base),
     P(2,2,11,2,hi), P(2,2,2,10,hi),
+    ...inner
+  );
+}
+// Unified Ore UI icon plate for tools & buildings: crisp 1px border, bevel frame, 1px category accent bar
+function oreBuild(accent, base, hi, sh, ...inner) {
+  return svg16(
+    P(0,0,16,16,OREC.k),
+    P(1,1,14,14,sh), P(1,1,13,13,base),
+    P(1,1,13,1,hi), P(1,1,1,12,hi),
+    P(1,14,14,1,accent),
     ...inner
   );
 }
@@ -448,79 +471,106 @@ const ICONS = {
     P(7,3,2,2,OREC.bl), P(6,5,4,2,OREC.bl), P(5,7,6,3,OREC.bl), P(5,10,6,2,OREC.b),
     P(6,6,2,3,OREC.cyan), P(7,4,1,2,OREC.cyan), P(9,10,2,2,OREC.bd)),
   pulau: oreTile(OREC.bd, OREC.bh, OREC.bdd,
-    P(3,9,10,4,OREC.bl), P(3,9,10,1,OREC.cyan), P(5,7,2,2,OREC.yl), P(7,6,2,2,OREC.yl),
+    P(3,9,10,4,OREC.bl), P(3,9,10,1,OREC.cyan), P(5,7,2,2,OREC.gl), P(7,6,2,2,OREC.gl),
     P(8,5,2,2,OREC.y), P(8,3,1,2,OREC.w), P(9,3,3,2,OREC.rh)),
   level: oreTile(OREC.g, OREC.gh, OREC.gd,
     P(7,3,2,8,OREC.w), P(4,4,3,2,OREC.w), P(9,4,3,2,OREC.w), P(5,6,2,2,OREC.w), P(9,6,2,2,OREC.w),
-    P(7,10,2,3,OREC.yl), P(5,10,2,2,OREC.yl), P(9,10,2,2,OREC.yl)),
+    P(7,10,2,3,OREC.yh), P(5,10,2,2,OREC.yh), P(9,10,2,2,OREC.yh)),
 
-  // tools
-  road: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
-    P(4,2,8,12,OREC.gray), P(4,2,1,12,OREC.grayh), P(11,2,1,12,OREC.k),
+  // network tools (slate plate, crisp silhouettes)
+  road: oreBuild(OREC.y, '#2b2d30', '#4a4d52', '#1d1f21',
+    P(4,2,8,11,OREC.gray), P(3,2,1,11,OREC.w2), P(12,2,1,11,OREC.w3),
     P(7,3,2,2,OREC.y), P(7,7,2,2,OREC.y), P(7,11,2,2,OREC.yh)),
-  pipe: oreTile(OREC.bd, OREC.bh, OREC.bdd,
-    P(3,6,10,4,OREC.bl), P(3,6,10,1,OREC.cyan), P(3,9,10,1,OREC.b),
-    P(4,4,2,8,OREC.bh), P(10,4,2,8,OREC.bh), P(4,4,1,8,OREC.cyan),
-    P(7,6,2,4,OREC.b), P(7,7,1,2,OREC.cyan)),
-  cable: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
-    P(2,7,12,2,OREC.y), P(2,7,12,1,OREC.yh), P(5,3,2,10,OREC.rh),
-    P(6,5,4,4,OREC.gray), P(6,5,4,1,OREC.grayh), P(7,7,2,1,OREC.yh), P(10,3,2,2,OREC.yl)),
-  solar: oreTile(OREC.bd, OREC.bh, OREC.bdd,
-    P(3,6,10,6,OREC.b), P(3,6,10,1,OREC.bl), P(3,11,10,1,OREC.bh),
-    P(5,6,1,6,OREC.bl), P(8,6,1,6,OREC.bl), P(11,6,1,6,OREC.bl),
-    P(3,8,10,1,OREC.bl), P(11,2,3,2,OREC.yh), P(12,4,1,1,OREC.yh)),
-  watertower: oreTile(OREC.bd, OREC.bh, OREC.bdd,
-    P(4,4,8,5,OREC.bl), P(4,4,8,1,OREC.cyan), P(4,7,8,1,OREC.w), P(9,5,3,4,OREC.b),
-    P(5,9,1,4,OREC.bh), P(10,9,1,4,OREC.bh), P(4,12,8,1,OREC.b)),
-  park: oreTile('#2a5a36', OREC.gl, '#14301c',
-    P(7,10,2,3,OREC.brown), P(7,5,2,5,OREC.brownd),
-    P(5,5,6,3,OREC.g), P(6,3,4,3,OREC.gl), P(7,2,2,2,OREC.gl),
-    P(9,6,2,2,OREC.g), P(4,12,8,1,OREC.gl)),
-  zone_r: oreTile(OREC.g, OREC.gh, OREC.gd,
-    P(6,3,4,2,OREC.r), P(5,5,6,2,OREC.r), P(4,7,8,2,OREC.rh),
-    P(5,9,6,4,OREC.cream), P(5,9,6,1,OREC.w), P(5,10,2,2,OREC.y), P(9,11,1,2,OREC.brown)),
-  zone_c: oreTile(OREC.b, OREC.bh, OREC.bd,
-    P(4,4,8,2,OREC.w), P(4,4,2,2,OREC.r), P(8,4,2,2,OREC.r),
-    P(4,6,8,2,OREC.rh), P(4,8,8,5,OREC.cream), P(5,9,3,3,OREC.y), P(9,9,2,4,OREC.teal)),
-  zone_i: oreTile(OREC.yd, OREC.yh, OREC.ydd,
-    P(3,8,10,5,OREC.gray), P(3,8,10,1,OREC.grayh),
-    P(3,6,3,2,OREC.gray), P(5,6,3,2,OREC.gray), P(7,6,3,2,OREC.gray), P(9,6,3,2,OREC.gray),
-    P(10,3,2,5,OREC.cream), P(10,3,2,1,OREC.w), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.y)),
-  hall: oreTile(OREC.grayd, OREC.grayh, OREC.gray,
-    P(7,3,2,5,OREC.w), P(5,4,2,2,OREC.yl), P(9,4,2,2,OREC.yl),
-    P(4,8,8,2,OREC.bl), P(4,10,8,2,OREC.cream), P(6,12,4,2,OREC.brown), P(5,10,1,2,OREC.y), P(10,10,1,2,OREC.y)),
+  pipe: oreBuild(OREC.bl, '#1a2f45', '#2c4f73', '#101e2e',
+    P(2,6,12,4,OREC.b), P(2,6,12,1,OREC.cyan), P(2,9,12,1,OREC.bd),
+    P(6,6,4,7,OREC.b), P(6,6,1,7,OREC.bl), P(9,6,1,7,OREC.bd),
+    P(3,5,2,6,OREC.bl), P(11,5,2,6,OREC.bl), P(5,11,6,2,OREC.bl)),
+  cable: oreBuild(OREC.y, '#2b2c2e', '#4c4e52', '#1c1d1e',
+    P(2,7,12,2,OREC.y), P(2,7,12,1,OREC.yh),
+    P(6,4,4,8,OREC.gray), P(6,4,4,1,OREC.w2), P(7,5,2,6,OREC.r),
+    P(7,2,2,2,OREC.yh), P(8,3,2,1,OREC.y)),
 
-  // zone building tiers
-  house: oreTile('#3a6b4c', OREC.gl, '#1d3a28',
-    P(6,3,4,2,OREC.r), P(5,5,6,2,OREC.r), P(4,7,8,2,OREC.rh),
-    P(5,9,6,4,OREC.cream), P(5,9,6,1,OREC.w), P(5,10,2,2,OREC.y), P(9,11,1,2,OREC.brown),
-    P(10,4,1,3,OREC.brownd)),
-  apartemen: oreTile('#24476b', OREC.bh, '#0d2542',
-    P(4,3,8,10,OREC.cream), P(4,3,8,1,OREC.w), P(4,4,8,2,OREC.w2),
-    P(5,6,2,2,OREC.y), P(9,6,2,2,OREC.y), P(5,9,2,2,OREC.y), P(9,9,2,2,OREC.y), P(5,12,2,1,OREC.brown), P(9,12,2,1,OREC.brown)),
-  menara: oreTile(OREC.cyandd, OREC.cyan, '#08222c',
-    P(5,2,6,11,OREC.b), P(5,2,1,11,OREC.bl), P(10,2,1,11,OREC.bd),
-    P(6,4,4,1,OREC.cyan), P(6,7,4,1,OREC.w), P(6,10,4,1,OREC.cyan), P(7,1,2,2,OREC.gl), P(7,13,2,1,OREC.grayh)),
-  kios: oreTile(OREC.teald, OREC.cyan, '#0a2f2b',
-    P(4,5,8,2,OREC.w), P(4,5,2,2,OREC.r), P(8,5,2,2,OREC.r),
-    P(4,7,8,5,OREC.teal), P(4,7,8,1,OREC.gl), P(5,9,3,3,OREC.y), P(9,9,2,3,OREC.brown)),
-  ruko: oreTile(OREC.oranged, OREC.y, '#4a2400',
-    P(4,3,8,10,OREC.orange), P(4,3,8,1,OREC.yh), P(4,5,8,1,OREC.cream),
-    P(5,7,6,2,OREC.pink), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.brown), P(5,4,2,1,OREC.w)),
-  mal: oreTile(OREC.pinkd, OREC.pink, '#3f1235',
-    P(3,5,10,8,OREC.b), P(3,4,10,2,OREC.bl), P(4,7,8,2,OREC.cream),
-    P(4,10,8,2,OREC.pink), P(4,10,8,1,OREC.w), P(5,3,6,1,OREC.cyan), P(6,2,4,1,OREC.white || OREC.w)),
-  bengkel: oreTile(OREC.gray, OREC.grayh, OREC.grayd,
-    P(3,7,10,6,OREC.w2), P(3,7,10,1,OREC.w), P(4,9,6,4,OREC.gray),
-    P(4,10,6,1,OREC.grayh), P(4,12,6,1,OREC.grayh), P(10,5,3,2,OREC.y), P(11,7,1,6,OREC.yd)),
-  pabrik: oreTile(OREC.brickd, OREC.y, '#3a1d06',
-    P(3,8,10,5,OREC.brick), P(3,8,10,1,OREC.y),
-    P(3,6,3,2,OREC.orange), P(6,6,3,2,OREC.orange), P(9,6,3,2,OREC.orange),
-    P(11,3,2,5,OREC.w2), P(11,3,2,1,OREC.w), P(5,10,2,2,OREC.y), P(9,10,2,2,OREC.y)),
-  fabrikasi: oreTile(OREC.grayd, OREC.cyan, OREC.gray,
-    P(4,3,8,10,OREC.gray), P(4,3,8,1,OREC.grayh),
-    P(5,5,6,1,OREC.cyan), P(5,7,6,1,OREC.gl), P(5,9,6,1,OREC.cyan), P(5,11,4,1,OREC.y),
-    P(11,4,2,3,OREC.pink), P(11,8,2,3,OREC.gl), P(2,5,1,6,OREC.cyan)),
+  // facilities (clean iconic silhouettes)
+  solar: oreBuild(OREC.y, '#19314a', '#2b527a', '#101f30',
+    P(11,2,3,3,OREC.y), P(11,2,2,2,OREC.yh),
+    P(2,6,11,5,OREC.b), P(2,6,11,1,OREC.bl), P(2,10,11,1,OREC.bd),
+    P(5,6,1,5,OREC.cyan), P(9,6,1,5,OREC.cyan), P(2,8,11,1,OREC.bl),
+    P(4,11,2,2,OREC.w3), P(9,11,2,2,OREC.w3)),
+  watertower: oreBuild(OREC.bl, '#19314a', '#2b527a', '#101f30',
+    P(5,2,6,1,OREC.bl), P(4,3,8,5,OREC.b), P(4,3,8,1,OREC.cyan), P(4,6,8,1,OREC.w),
+    P(10,3,2,5,OREC.bd), P(5,8,1,5,OREC.w2), P(10,8,1,5,OREC.w3),
+    P(6,10,4,1,OREC.w3), P(4,12,8,1,OREC.grayh)),
+  park: oreBuild(OREC.gl, '#1e3a26', '#336140', '#132619',
+    P(7,2,2,2,OREC.gl), P(5,4,6,2,OREC.gl), P(4,6,8,3,OREC.g), P(9,6,3,3,OREC.gd),
+    P(7,9,2,3,OREC.brown), P(7,9,1,3,OREC.brownh),
+    P(2,12,12,1,OREC.gl), P(10,11,3,2,OREC.bl)),
+
+  // zone tools (distinct colored Ore UI badges + building silhouette)
+  zone_r: oreBuild(OREC.gl, '#1f3b24', '#3c8527', '#132616',
+    P(7,3,2,1,OREC.r), P(5,4,6,2,OREC.r), P(3,6,10,2,OREC.rh),
+    P(4,8,8,5,OREC.cream), P(10,8,2,5,OREC.creamd),
+    P(5,9,2,2,OREC.y), P(9,10,2,3,OREC.brown)),
+  zone_c: oreBuild(OREC.bl, '#18304a', '#2e6be5', '#0f1f30',
+    P(3,4,10,2,OREC.r), P(5,4,2,2,OREC.w), P(9,4,2,2,OREC.w),
+    P(3,6,10,1,OREC.rd), P(3,7,10,6,OREC.cream), P(11,7,2,6,OREC.creamd),
+    P(4,8,4,3,OREC.bl), P(4,8,4,1,OREC.cyan), P(9,9,2,4,OREC.teal)),
+  zone_i: oreBuild(OREC.y, '#382c18', '#b37d00', '#241c0e',
+    P(10,2,2,5,OREC.w2), P(11,2,1,5,OREC.w3), P(10,1,3,1,OREC.w),
+    P(3,5,3,2,OREC.grayh), P(6,5,3,2,OREC.grayh),
+    P(3,7,10,6,OREC.gray), P(11,7,2,6,OREC.grayd),
+    P(4,9,2,2,OREC.y), P(8,9,2,2,OREC.y)),
+
+  // civic hall
+  hall: oreBuild(OREC.cyan, '#262d36', '#4a5566', '#181c22',
+    P(7,2,2,1,OREC.cyan), P(6,3,4,4,OREC.w2), P(7,4,2,2,OREC.y),
+    P(3,7,10,1,OREC.b), P(3,8,10,5,OREC.cream), P(11,8,2,5,OREC.creamd),
+    P(7,10,2,3,OREC.brown), P(4,9,2,2,OREC.bl), P(10,9,1,2,OREC.bl)),
+
+  // residential tiers (R1 cottage -> R2 apartment -> R3 tower)
+  house: oreBuild(OREC.gl, '#203826', '#3c8527', '#132417',
+    P(10,3,2,3,OREC.brownd), P(6,3,4,1,OREC.r), P(4,4,8,2,OREC.r), P(3,6,10,2,OREC.rh),
+    P(4,8,8,5,OREC.cream), P(10,8,2,5,OREC.creamd),
+    P(5,9,2,2,OREC.yh), P(9,10,2,3,OREC.brown)),
+  apartemen: oreBuild(OREC.gl, '#1e3438', '#3c8527', '#122124',
+    P(4,2,8,1,OREC.grayh), P(4,3,8,10,OREC.cream), P(10,3,2,10,OREC.creamd),
+    P(5,4,2,2,OREC.y), P(8,4,2,2,OREC.y),
+    P(5,7,2,2,OREC.bl), P(8,7,2,2,OREC.y),
+    P(5,10,2,2,OREC.y), P(8,10,2,3,OREC.brown)),
+  menara: oreBuild(OREC.gl, '#142c38', '#3c8527', '#0c1c24',
+    P(7,1,2,2,OREC.gl), P(5,3,6,10,OREC.b), P(5,3,1,10,OREC.bl), P(10,3,1,10,OREC.bd),
+    P(6,4,4,1,OREC.cyan), P(6,6,4,1,OREC.gl), P(6,8,4,1,OREC.cyan), P(6,10,4,1,OREC.yh),
+    P(7,12,2,1,OREC.w)),
+
+  // commercial tiers (C1 kios -> C2 ruko -> C3 mal)
+  kios: oreBuild(OREC.bl, '#173038', '#2e6be5', '#0e1f24',
+    P(3,5,10,2,OREC.r), P(5,5,2,2,OREC.w), P(9,5,2,2,OREC.w),
+    P(3,7,10,6,OREC.teal), P(11,7,2,6,OREC.teald),
+    P(4,8,4,3,OREC.yh), P(9,9,2,4,OREC.brown)),
+  ruko: oreBuild(OREC.bl, '#2e2636', '#2e6be5', '#1b1621',
+    P(4,2,8,1,OREC.cream), P(4,3,8,10,OREC.orange), P(10,3,2,10,OREC.oranged),
+    P(5,4,2,2,OREC.yh), P(8,4,2,2,OREC.yh),
+    P(3,7,10,1,OREC.r), P(5,7,2,1,OREC.w), P(9,7,2,1,OREC.w),
+    P(5,9,3,3,OREC.cyan), P(9,10,2,3,OREC.brown)),
+  mal: oreBuild(OREC.bl, '#1d233d', '#2e6be5', '#111526',
+    P(5,2,6,3,OREC.bl), P(6,3,4,1,OREC.w),
+    P(2,5,12,8,OREC.b), P(2,5,12,1,OREC.cyan), P(12,5,2,8,OREC.bd),
+    P(3,7,10,1,OREC.pink), P(3,9,10,1,OREC.cyan),
+    P(6,11,4,2,OREC.yh)),
+
+  // industrial tiers (I1 bengkel -> I2 pabrik -> I3 fabrikasi)
+  bengkel: oreBuild(OREC.y, '#2d2b28', '#b37d00', '#1c1b19',
+    P(3,5,10,1,OREC.grayh), P(3,6,10,7,OREC.w2), P(11,6,2,7,OREC.w3),
+    P(4,8,5,5,OREC.grayd), P(4,9,5,1,OREC.grayh), P(4,11,5,1,OREC.grayh),
+    P(10,7,2,2,OREC.y), P(10,10,2,3,OREC.brown)),
+  pabrik: oreBuild(OREC.y, '#332419', '#b37d00', '#1f150e',
+    P(11,2,2,5,OREC.w2), P(11,3,2,1,OREC.r), P(10,1,2,1,OREC.w3),
+    P(3,5,3,2,OREC.orange), P(6,5,3,2,OREC.orange), P(9,5,2,2,OREC.orange),
+    P(3,7,10,6,OREC.brick), P(11,7,2,6,OREC.brickd),
+    P(4,9,2,2,OREC.yh), P(8,9,2,2,OREC.yh)),
+  fabrikasi: oreBuild(OREC.y, '#222830', '#b37d00', '#15191f',
+    P(3,2,2,3,OREC.w3), P(11,2,2,3,OREC.w3), P(3,2,2,1,OREC.cyan), P(11,2,2,1,OREC.gl),
+    P(3,5,10,8,OREC.gray), P(3,5,10,1,OREC.grayh), P(11,5,2,8,OREC.grayd),
+    P(4,7,8,1,OREC.cyan), P(4,9,8,1,OREC.gl), P(4,11,5,1,OREC.y), P(10,11,2,2,OREC.pink)),
 };
 const ICON_ALIAS = { zone:'zone_r', house:'house', apartemen:'apartemen', menara:'menara', kios:'kios', ruko:'ruko', mal:'mal', bengkel:'bengkel', pabrik:'pabrik', fabrikasi:'fabrikasi', solar:'solar', watertower:'watertower', park:'park', hall:'hall', road:'road', pipe:'pipe', cable:'cable' };
 
@@ -529,24 +579,24 @@ document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = ICONS[el.
 // ---------------------------------------------------------------------------
 // Materials & helpers
 // ---------------------------------------------------------------------------
-const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...extra });
+const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.84, metalness: 0.04, ...extra });
 const M = {
-  road: std(0x2c313a, { roughness: 0.95 }), line: new THREE.MeshBasicMaterial({ color: 0xffd166 }), curb: std(0x4b505a),
-  grass: std(0x3f7a54), trunk: std(0x6b4a2f), leaf: std(0x2f9e6e), leaf2: std(0x4fd18b),
-  win: new THREE.MeshStandardMaterial({ color: 0xffe7a3, emissive: 0xffd27a, emissiveIntensity: 1.25, roughness: 0.4 }),
-  winBlue: new THREE.MeshStandardMaterial({ color: 0x9bd7ff, emissive: 0x48b7ff, emissiveIntensity: 1.05, roughness: 0.4 }),
-  cyan: new THREE.MeshStandardMaterial({ color: 0x6cf2ff, emissive: 0x35d6ff, emissiveIntensity: 1.5, roughness: 0.3 }),
-  cyanDim: new THREE.MeshStandardMaterial({ color: 0x2e93a8, emissive: 0x2aa6bd, emissiveIntensity: 0.85, roughness: 0.5 }),
-  lime: new THREE.MeshStandardMaterial({ color: 0xa0e081, emissive: 0x6cc349, emissiveIntensity: 1.0, roughness: 0.4 }),
-  neonPink: new THREE.MeshStandardMaterial({ color: 0xff7ad9, emissive: 0xff4fc8, emissiveIntensity: 1.3, roughness: 0.4 }),
-  orange: std(0xf77f00), door: std(0x5a3d26), pond: std(0x2b8fd6, { roughness: 0.25, metalness: 0.1 }),
-  slab: std(0x1b2a2e), panel: std(0x1d5fa8, { roughness: 0.35, metalness: 0.3, emissive: 0x08223f, emissiveIntensity: 0.4 }),
-  metal: std(0x9aa3ad, { roughness: 0.5, metalness: 0.45 }), dark: std(0x20262e, { roughness: 0.65 }),
-  red: std(0xc1121f), cream: std(0xe9dcc2), teal: std(0x2a9d8f), blue: std(0x2a6f97), slate: std(0x486581),
-  yellow: std(0xffc42b, { roughness: 0.6 }), white: std(0xf4f1de), roofDark: std(0x30363d),
-  brick: std(0xb5651d), rust: std(0x8a4b24), tan: std(0xd9b38c), glass: std(0x21506e, { roughness: 0.25, metalness: 0.25 }),
-  pipeBlue: std(0x2b8fd6, { roughness: 0.45, metalness: 0.2 }), pipeHi: std(0x9ad1ff, { roughness: 0.4 }),
-  wireYellow: std(0xffd166, { roughness: 0.5 }), wireRed: std(0xca3636, { roughness: 0.6 }),
+  road: std(0x2d333d, { roughness: 0.92 }), line: new THREE.MeshBasicMaterial({ color: 0xffd166 }), curb: std(0x5c636e, { roughness: 0.85 }),
+  grass: std(0x417e56, { roughness: 0.9 }), trunk: std(0x6b4a2f, { roughness: 0.9 }), leaf: std(0x2f9e6e, { roughness: 0.82 }), leaf2: std(0x52d48e, { roughness: 0.8 }),
+  win: new THREE.MeshStandardMaterial({ color: 0xffe7a3, emissive: 0xffd27a, emissiveIntensity: 1.15, roughness: 0.35 }),
+  winBlue: new THREE.MeshStandardMaterial({ color: 0x9bd7ff, emissive: 0x48b7ff, emissiveIntensity: 0.95, roughness: 0.35 }),
+  cyan: new THREE.MeshStandardMaterial({ color: 0x6cf2ff, emissive: 0x35d6ff, emissiveIntensity: 1.3, roughness: 0.28 }),
+  cyanDim: new THREE.MeshStandardMaterial({ color: 0x2e93a8, emissive: 0x2aa6bd, emissiveIntensity: 0.75, roughness: 0.45 }),
+  lime: new THREE.MeshStandardMaterial({ color: 0xa0e081, emissive: 0x6cc349, emissiveIntensity: 0.9, roughness: 0.35 }),
+  neonPink: new THREE.MeshStandardMaterial({ color: 0xff7ad9, emissive: 0xff4fc8, emissiveIntensity: 1.15, roughness: 0.35 }),
+  orange: std(0xe58624, { roughness: 0.76 }), door: std(0x5a3d26, { roughness: 0.85 }), pond: std(0x2b8fd6, { roughness: 0.2, metalness: 0.14 }),
+  slab: std(0x1b2a2e), panel: std(0x1d5fa8, { roughness: 0.26, metalness: 0.42, emissive: 0x08223f, emissiveIntensity: 0.35 }),
+  metal: std(0x9ea7b2, { roughness: 0.38, metalness: 0.55 }), dark: std(0x222831, { roughness: 0.62, metalness: 0.12 }),
+  red: std(0xc82828, { roughness: 0.68 }), cream: std(0xeee2ca, { roughness: 0.86 }), teal: std(0x2a9d8f, { roughness: 0.78 }), blue: std(0x2a6f97, { roughness: 0.66 }), slate: std(0x4a6782, { roughness: 0.74 }),
+  yellow: std(0xffc42b, { roughness: 0.55 }), white: std(0xf4f1de, { roughness: 0.8 }), roofDark: std(0x283038, { roughness: 0.68 }),
+  brick: std(0xb85f28, { roughness: 0.86 }), rust: std(0x8a4822, { roughness: 0.82 }), tan: std(0xdec09a, { roughness: 0.86 }), glass: std(0x225675, { roughness: 0.18, metalness: 0.35 }),
+  pipeBlue: std(0x2b8fd6, { roughness: 0.4, metalness: 0.24 }), pipeHi: std(0x9ad1ff, { roughness: 0.35, metalness: 0.2 }),
+  wireYellow: std(0xffd166, { roughness: 0.48 }), wireRed: std(0xca3636, { roughness: 0.58 }),
 };
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
@@ -645,41 +695,107 @@ function computeIslandGeo(id) {
     }
     return false;
   }
-  const mask = new Array(GRID * GRID).fill(false);
-  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (covered(gx, gz)) mask[idx(gx, gz)] = true;
-  // keep every real island visible: mark cell under each tiny polygon centroid
+  const originalMask = new Array(GRID * GRID).fill(false);
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (covered(gx, gz)) originalMask[idx(gx, gz)] = true;
   for (const p of polys) {
     let sx = 0, sz = 0;
     for (const [x, z] of p.outer) { sx += x; sz += z; }
     const gx = Math.floor(sx / p.outer.length), gz = Math.floor(sz / p.outer.length);
-    if (inGrid(gx, gz)) mask[idx(gx, gz)] = true;
+    if (inGrid(gx, gz)) originalMask[idx(gx, gz)] = true;
   }
-  // choose a 4x4 all-land block closest to the land centroid for the starter town
+  // rivers in grid coordinates
+  const riverPaths = [];
+  for (const [w, flat] of raw.rivers) {
+    const pts = [];
+    for (let i = 0; i < flat.length; i += 2) pts.push(project(flat[i], flat[i + 1]));
+    if (pts.length >= 2) riverPaths.push({ w, half: 0.52 + w * 0.2, pts });
+  }
+  // distance to sea (BFS from non-land cells)
+  const coastDist = new Array(GRID * GRID).fill(999);
+  const queue = [];
+  for (let i = 0; i < GRID * GRID; i++) if (!originalMask[i]) { coastDist[i] = 0; queue.push(i); }
+  let head = 0;
+  while (head < queue.length) {
+    const i = queue[head++];
+    const gx = i % GRID, gz = (i / GRID) | 0;
+    for (const [dx, dz] of DIRS) {
+      const nx = gx + dx, nz = gz + dz;
+      if (!inGrid(nx, nz)) continue;
+      const ni = idx(nx, nz);
+      if (coastDist[ni] > coastDist[i] + 1) { coastDist[ni] = coastDist[i] + 1; queue.push(ni); }
+    }
+  }
+  function segmentDist(px, pz, ax, az, bx, bz) {
+    const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1e-6;
+    let t = ((px - ax) * vx + (pz - az) * vz) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dx = px - (ax + vx * t), dz = pz - (az + vz * t);
+    return Math.sqrt(dx * dx + dz * dz);
+  }
+  // carve wide river channels into the land, with wider mouths near the sea
+  const riverMask = new Array(GRID * GRID).fill(false);
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
+    const i = idx(gx, gz);
+    if (!originalMask[i]) continue;
+    const px = gx + 0.5, pz = gz + 0.5;
+    const estuary = coastDist[i] <= 3 ? (3 - coastDist[i]) * 0.2 : 0;
+    for (const rp of riverPaths) {
+      const maxR = rp.half + estuary + 0.35;
+      let hit = false;
+      for (let s = 0; s < rp.pts.length - 1; s++) {
+        const a = rp.pts[s], b = rp.pts[s + 1];
+        if (Math.min(a[0], b[0]) - maxR > px || Math.max(a[0], b[0]) + maxR < px || Math.min(a[1], b[1]) - maxR > pz || Math.max(a[1], b[1]) + maxR < pz) continue;
+        if (segmentDist(px, pz, a[0], a[1], b[0], b[1]) <= rp.half + estuary) { hit = true; break; }
+      }
+      if (hit) { riverMask[i] = true; break; }
+    }
+  }
+  const landMask = originalMask.slice();
+  for (let i = 0; i < GRID * GRID; i++) if (riverMask[i]) landMask[i] = false;
+  // water proximity helper (river or sea): any non-land cell within Chebyshev radius r
+  function waterNear(gx, gz, r) {
+    for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      const nx = gx + dx, nz = gz + dz;
+      if (!inGrid(nx, nz)) return true;
+      if (!landMask[idx(nx, nz)]) return true;
+    }
+    return false;
+  }
+  // centroid of remaining land
   let cx = 0, cz = 0, n = 0;
-  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (mask[idx(gx, gz)]) { cx += gx; cz += gz; n++; }
+  for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) if (landMask[idx(gx, gz)]) { cx += gx; cz += gz; n++; }
   cx /= Math.max(1, n); cz /= Math.max(1, n);
-  let anchor = null, bestD = Infinity;
-  for (let gz = 0; gz <= GRID - 4; gz++) for (let gx = 0; gx <= GRID - 4; gx++) {
-    let ok = true;
-    for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!mask[idx(gx + i, gz + j)]) { ok = false; break; }
-    if (!ok) continue;
-    const d = Math.hypot(gx + 2 - cx, gz + 2 - cz);
-    if (d < bestD) { bestD = d; anchor = [gx, gz]; }
+  // choose 4x4 starter block: prefer one whose water tower corner (top-left) is near water
+  let anchor = null;
+  for (const nearR of [1, 2, 0]) {
+    let bestD = Infinity;
+    for (let gz = 0; gz <= GRID - 4; gz++) for (let gx = 0; gx <= GRID - 4; gx++) {
+      let ok = true;
+      for (let i = 0; i < 4 && ok; i++) for (let j = 0; j < 4; j++) if (!landMask[idx(gx + i, gz + j)]) { ok = false; break; }
+      if (!ok) continue;
+      if (nearR > 0 && !waterNear(gx, gz, nearR)) continue;
+      const d = Math.hypot(gx + 2 - cx, gz + 2 - cz);
+      if (d < bestD) { bestD = d; anchor = [gx, gz]; }
+    }
+    if (anchor) break;
   }
   if (!anchor) {
-    // fallback for very small islands: densest 4x4 area becomes the starter core
-    let best = 0;
+    let best = -1, bestD = Infinity;
     for (let gz = 0; gz <= GRID - 4; gz++) for (let gx = 0; gx <= GRID - 4; gx++) {
       let c = 0;
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (mask[idx(gx + i, gz + j)]) c++;
-      if (c > best) { best = c; anchor = [gx, gz]; }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (landMask[idx(gx + i, gz + j)]) c++;
+      const d = Math.hypot(gx + 2 - cx, gz + 2 - cz);
+      if (c > best || (c === best && d < bestD)) { best = c; bestD = d; anchor = [gx, gz]; }
     }
     const [ax, az] = anchor;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) mask[idx(ax + i, az + j)] = true;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const k = idx(ax + i, az + j);
+      landMask[k] = true; riverMask[k] = false;
+    }
   }
-  const geo = { raw, rawPolys, polys, project, mask, anchor, minLon, maxLon, minLat, maxLat, cosLat };
+  const geo = { raw, rawPolys, polys, project, mask: landMask, originalMask, riverMask, coastDist, riverPaths, anchor, waterNear, minLon, maxLon, minLat, maxLat, cosLat };
   islandGeo[id] = geo;
-  islandMasks[id] = mask;
+  islandMasks[id] = landMask;
   return geo;
 }
 
@@ -835,14 +951,14 @@ const waterTex = (() => {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10); tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 })();
-const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2a84b4, roughness: 0.4, metalness: 0.05 }));
+const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ map: waterTex, color: 0x2d8ec0, roughness: 0.28, metalness: 0.12 }));
 waterPlane.rotation.x = -Math.PI / 2;
 waterPlane.position.y = -0.23;
 waterPlane.receiveShadow = true;
 scene.add(waterPlane);
 
 const terrainBoxGeo = new THREE.BoxGeometry(1, 0.24, 1);
-const terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+const terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0.02 });
 function isLand(x, z) { return inGrid(x, z) && land[idx(x, z)]; }
 
 function rebuildRiverOverlay(geo) {
@@ -852,28 +968,52 @@ function rebuildRiverOverlay(geo) {
   const ctx = riverCanvas.getContext('2d');
   ctx.clearRect(0, 0, C, C);
   const k = C / GRID;
-  const raw = geo.raw;
-  // batch rivers by width class
-  const paths = { 1: new Path2D(), 2: new Path2D(), 3: new Path2D() };
-  for (const [w, flat] of raw.rivers) {
-    const bin = w >= 2.2 ? 3 : w >= 1.5 ? 2 : 1;
-    const path = paths[bin];
-    let p = geo.project(flat[0], flat[1]); path.moveTo(p[0] * k, p[1] * k);
-    for (let i = 2; i < flat.length; i += 2) { p = geo.project(flat[i], flat[i + 1]); path.lineTo(p[0] * k, p[1] * k); }
+  const halfAt = (rp, pt) => {
+    const gx = Math.floor(pt[0]), gz = Math.floor(pt[1]);
+    const cd = inGrid(gx, gz) ? geo.coastDist[idx(gx, gz)] : 0;
+    const estuary = cd <= 3 ? (3 - cd) * 0.2 : 0;
+    return rp.half + estuary;
+  };
+  const strokeRiver = (style, widthMul, extra) => {
+    ctx.strokeStyle = style;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const rp of geo.riverPaths) {
+      for (let s = 0; s < rp.pts.length - 1; s++) {
+        const a = rp.pts[s], b = rp.pts[s + 1];
+        const half = (halfAt(rp, a) + halfAt(rp, b)) * 0.5;
+        ctx.lineWidth = Math.max(1, (half * 2 * widthMul + extra) * k);
+        ctx.beginPath();
+        ctx.moveTo(a[0] * k, a[1] * k);
+        ctx.lineTo(b[0] * k, b[1] * k);
+        ctx.stroke();
+      }
+    }
+  };
+  // dark bank edge, clean blue water body, soft light core
+  strokeRiver('#19557d', 1.0, 0.34);
+  strokeRiver('#3b9fd4', 1.0, 0);
+  strokeRiver('rgba(170, 230, 255, 0.26)', 0.36, 0);
+  // estuary mouths blend into the sea
+  ctx.fillStyle = '#3b9fd4';
+  for (const rp of geo.riverPaths) {
+    for (const pt of [rp.pts[0], rp.pts[rp.pts.length - 1]]) {
+      const gx = Math.floor(pt[0]), gz = Math.floor(pt[1]);
+      const cd = inGrid(gx, gz) ? geo.coastDist[idx(gx, gz)] : 0;
+      if (cd <= 2) {
+        const rad = (halfAt(rp, pt) + 0.25) * k;
+        ctx.beginPath(); ctx.arc(pt[0] * k, pt[1] * k, rad, 0, Math.PI * 2); ctx.fill();
+      }
+    }
   }
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const widths = [0, 1.8, 2.6, 3.8];
-  ctx.strokeStyle = 'rgba(86, 196, 240, 0.88)';
-  for (const bin of [1, 2, 3]) { ctx.lineWidth = widths[bin]; ctx.stroke(paths[bin]); }
-  // major river names from map data (max 3), sized so they don't crowd the terrain
+  // major river names from map data (max 3)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const bestLabels = (raw.labels || []).slice(0, 3);
-  ctx.font = '600 13px sans-serif';
+  const bestLabels = (geo.raw.labels || []).slice(0, 3);
+  ctx.font = '600 14px sans-serif';
   for (const lb of bestLabels) {
     const p = geo.project(lb.x, lb.y);
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6, 24, 34, 0.82)';
+    ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(6, 24, 34, 0.85)';
     ctx.strokeText(lb.n, p[0] * k, p[1] * k);
-    ctx.fillStyle = '#e6f7ff';
+    ctx.fillStyle = '#eaf8ff';
     ctx.fillText(lb.n, p[0] * k, p[1] * k);
   }
   riverTex.needsUpdate = true;
@@ -883,7 +1023,8 @@ function rebuildRiverOverlay(geo) {
     riverMesh.renderOrder = 2;
     scene.add(riverMesh);
   }
-  riverMesh.position.y = 0.022;
+  // sit just above the sea plane (below the land tile tops) so water flows in carved channels
+  riverMesh.position.y = -0.208;
   riverMesh.material.map = riverTex;
   riverMesh.visible = true;
 }
@@ -944,12 +1085,11 @@ const motes = (() => {
 // ---------------------------------------------------------------------------
 function addRoadOverlays(g) {
   const pipe = new THREE.Group(), cable = new THREE.Group();
-  const p1 = addCyl(pipe, 0.075, 0.86, M.pipeBlue, -0.3, 0.1, 0, cylGeo, false); p1.rotation.x = Math.PI / 2;
-  const p2 = addCyl(pipe, 0.1, 0.08, M.pipeHi, -0.3, 0.1, 0.25, cylGeo, false); p2.rotation.x = Math.PI / 2;
-  const p3 = addCyl(pipe, 0.1, 0.08, M.pipeHi, -0.3, 0.1, -0.25, cylGeo, false); p3.rotation.x = Math.PI / 2;
-  const c1 = addBox(cable, 0.07, 0.035, 0.86, M.wireYellow, 0.3, 0.095, 0, false);
-  addBox(cable, 0.09, 0.03, 0.86, M.wireRed, 0.2, 0.09, 0, false);
-  addBox(cable, 0.14, 0.12, 0.14, M.dark, 0.3, 0.11, 0, false);
+  // flush markings only: clean water and power actually run underground
+  addBox(pipe, 0.045, 0.012, 0.86, M.pipeBlue, -0.37, 0.073, 0, false);
+  addBox(pipe, 0.11, 0.018, 0.11, M.pipeHi, -0.37, 0.076, 0, false);
+  addBox(cable, 0.04, 0.012, 0.86, M.wireYellow, 0.37, 0.073, 0, false);
+  addBox(cable, 0.09, 0.018, 0.09, M.dark, 0.37, 0.076, 0, false);
   g.add(pipe, cable);
   pipe.visible = false; cable.visible = false;
   g.userData.pipeMesh = pipe; g.userData.cableMesh = cable;
@@ -965,17 +1105,24 @@ function buildMesh(type) {
     addBox(g, 0.04, 0.012, 0.98, M.curb, -0.46, 0.067, 0, false);
     addRoadOverlays(g);
   } else if (type === 'pipe') {
-    addBox(g, 0.9, 0.04, 0.2, M.pipeBlue, 0, 0.09, 0, false);
-    addBox(g, 0.2, 0.04, 0.9, M.pipeBlue, 0, 0.09, 0, false);
-    addCyl(g, 0.11, 0.24, M.pipeHi, 0, 0.13, 0);
-    for (const p of [[-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]]) addBox(g, 0.12, 0.09, 0.12, M.pipeHi, p[0], 0.13, p[1], false);
+    // low-profile underground water valve hatch
+    addBox(g, 0.72, 0.05, 0.72, M.dark, 0, 0.055, 0);
+    addBox(g, 0.6, 0.02, 0.6, M.road, 0, 0.085, 0);
+    addBox(g, 0.9, 0.012, 0.08, M.pipeBlue, 0, 0.09, 0, false);
+    addBox(g, 0.08, 0.012, 0.9, M.pipeBlue, 0, 0.09, 0, false);
+    addCyl(g, 0.13, 0.06, M.pipeBlue, 0, 0.11, 0);
+    addCyl(g, 0.09, 0.02, M.pipeHi, 0, 0.145, 0);
+    addBox(g, 0.16, 0.05, 0.04, M.pipeHi, 0.2, 0.12, 0.2, false);
   } else if (type === 'cable') {
-    addBox(g, 0.9, 0.035, 0.07, M.wireYellow, 0, 0.085, 0.12, false);
-    addBox(g, 0.9, 0.035, 0.07, M.wireYellow, 0, 0.085, -0.12, false);
-    addBox(g, 0.07, 0.035, 0.9, M.wireRed, 0.12, 0.09, 0, false);
-    addBox(g, 0.07, 0.035, 0.9, M.wireRed, -0.12, 0.09, 0, false);
-    addBox(g, 0.24, 0.18, 0.24, M.dark, 0, 0.12, 0);
-    addBox(g, 0.12, 0.03, 0.12, M.wireYellow, 0, 0.22, 0, false);
+    // low-profile underground power junction box
+    addBox(g, 0.62, 0.04, 0.62, M.road, 0, 0.06, 0);
+    addBox(g, 0.9, 0.012, 0.06, M.wireYellow, 0, 0.085, 0.2, false);
+    addBox(g, 0.9, 0.012, 0.06, M.wireYellow, 0, 0.085, -0.2, false);
+    addBox(g, 0.06, 0.012, 0.9, M.wireRed, 0.2, 0.085, 0, false);
+    addBox(g, 0.06, 0.012, 0.9, M.wireRed, -0.2, 0.085, 0, false);
+    addBox(g, 0.34, 0.16, 0.34, M.dark, 0, 0.13, 0);
+    addBox(g, 0.26, 0.04, 0.26, M.gray || M.curb, 0, 0.225, 0, false);
+    addBox(g, 0.12, 0.02, 0.04, M.wireYellow, 0, 0.235, 0, false);
   } else if (type === 'zone') {
     // marker mesh is built separately in buildZonePlot
   } else if (type === 'house') {
@@ -1138,8 +1285,8 @@ function buildZonePlot(zoneId) {
 // ---------------------------------------------------------------------------
 // Warning sprites above buildings
 // ---------------------------------------------------------------------------
-const WARN_LABEL = { road:'JALAN', water:'AIR', power:'LISTRIK', pipe:'PIPA', cable:'KABEL' };
-const WARN_COLOR = { road:'#ffd166', water:'#6ec6ff', power:'#ffd166', pipe:'#6ec6ff', cable:'#ffd166' };
+const WARN_LABEL = { road:'JALAN', water:'AIR', power:'LISTRIK', pipe:'PIPA', cable:'KABEL', river:'SUNGAI' };
+const WARN_COLOR = { road:'#ffd166', water:'#6ec6ff', power:'#ffd166', pipe:'#6ec6ff', cable:'#ffd166', river:'#6ec6ff' };
 const warnTex = {};
 function warningTexture(kind) {
   if (warnTex[kind]) return warnTex[kind];
@@ -1151,7 +1298,7 @@ function warningTexture(kind) {
   g.strokeStyle = '#ca3636'; g.lineWidth = 4; g.strokeRect(4, 4, 192, 56);
   const col = WARN_COLOR[kind] || '#ffd166';
   g.fillStyle = col; g.strokeStyle = '#1e1e1f'; g.lineWidth = 3;
-  if (kind === 'water' || kind === 'pipe') {
+  if (kind === 'water' || kind === 'pipe' || kind === 'river') {
     g.beginPath(); g.moveTo(32, 10); g.lineTo(46, 32); g.lineTo(32, 52); g.lineTo(18, 32); g.closePath(); g.fill(); g.stroke();
   } else if (kind === 'power' || kind === 'cable') {
     g.beginPath(); g.moveTo(36, 10); g.lineTo(20, 34); g.lineTo(31, 34); g.lineTo(27, 54); g.lineTo(45, 28); g.lineTo(34, 28); g.closePath(); g.fill(); g.stroke();
@@ -1187,7 +1334,7 @@ function disposeWarnSprites(cell) {
   for (const sp of Object.values(cell.warnSprites)) { scene.remove(sp); sp.material.dispose(); }
   cell.warnSprites = null;
 }
-const WARN_ORDER = ['road', 'water', 'power', 'pipe', 'cable'];
+const WARN_ORDER = ['road', 'river', 'water', 'power', 'pipe', 'cable'];
 function updateWarnings() {
   activeWarnings = [];
   for (let i = 0; i < cells.length; i++) {
@@ -1504,7 +1651,10 @@ function computeStats() {
     }
     if (cell.type === 'park') { s.happyAura += def.happyAura * mult; continue; }
     if (cell.type === 'watertower') {
-      s.waterCap += def.waterCap * mult;
+      const nearRiver = _islandGeo && _islandGeo.waterNear ? _islandGeo.waterNear(cell.gx, cell.gz, 2) : true;
+      cell.pumpActive = nearRiver;
+      if (nearRiver) s.waterCap += def.waterCap * mult;
+      else cell.warn.river = true;
       if (!hasAdjacentNode(cell.gx, cell.gz, 'water')) cell.warn.pipe = true;
       continue;
     }
@@ -1875,7 +2025,10 @@ function renderInspect() {
       if (d.water) rows.push(['Pipa air', cell.svc.waterOk ? 'Tersambung' : 'Belum tersambung', cell.svc.waterOk ? '' : 'bad']);
       if (d.power) rows.push(['Kabel listrik', cell.svc.powerOk ? 'Tersambung' : 'Belum tersambung', cell.svc.powerOk ? '' : 'bad']);
     }
-    if (cell.type === 'watertower') rows.push(['Pipa di sebelah', cell.warn.pipe ? 'Belum ada' : 'Tersambung', cell.warn.pipe ? 'bad' : '']);
+    if (cell.type === 'watertower') {
+      rows.push(['Pompa air sungai', cell.warn.river ? 'Jauh dari sungai atau laut' : 'Aktif, air sungai disaring jadi air bersih', cell.warn.river ? 'bad' : '']);
+      rows.push(['Pipa bawah tanah', cell.warn.pipe ? 'Belum ada di sebelah' : 'Tersambung', cell.warn.pipe ? 'bad' : '']);
+    }
     if (cell.type === 'solar') rows.push(['Kabel di sebelah', cell.warn.cable ? 'Belum ada' : 'Tersambung', cell.warn.cable ? 'bad' : '']);
     const effNote = cell.svc && (!cell.svc.roadOk || !cell.svc.waterOk || !cell.svc.powerOk) ? ' (50% saat kekurangan)' : '';
     if (d.income) rows.push(['Pemasukan', `+${Math.round(d.income * (zoneId ? 1 : lv) * stats.eff)} koin/siklus${effNote}`]);
@@ -2150,14 +2303,18 @@ function applyQuality() {
   const shadows = quality !== 'rendah';
   renderer.shadowMap.enabled = shadows;
   sun.castShadow = shadows;
+  sun.shadow.radius = quality === 'tinggi' ? 3.2 : 2.2;
+  fillLight.visible = shadows;
+  hemi.intensity = shadows ? 0.95 : 1.2;
+  sun.intensity = shadows ? 2.35 : 2.05;
   const size = quality === 'tinggi' ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== size) {
     sun.shadow.mapSize.set(size, size);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
   motes.visible = quality !== 'rendah';
-  scene.fog.near = quality === 'rendah' ? 24 : 34;
-  scene.fog.far = quality === 'rendah' ? 52 : 72;
+  scene.fog.near = quality === 'rendah' ? 28 : 38;
+  scene.fog.far = quality === 'rendah' ? 62 : 86;
   renderer.shadowMap.needsUpdate = true;
   renderer.setSize(innerWidth, innerHeight);
   if (mode !== 'walk') { camDirty = true; updateCamera(); }
@@ -2177,6 +2334,10 @@ function updateCamera() {
   const horiz = Math.cos(ELEV) * CAM_DIST, y = Math.sin(ELEV) * CAM_DIST;
   camera.position.set(camTarget.x + Math.sin(camAngle) * horiz, y, camTarget.z + Math.cos(camAngle) * horiz);
   camera.lookAt(camTarget);
+  // keep directional shadow frustum centered on the viewed area across the 56x56 island
+  sun.position.set(camTarget.x + SUN_OFFSET.x, SUN_OFFSET.y, camTarget.z + SUN_OFFSET.z);
+  sun.target.position.copy(camTarget);
+  sun.target.updateMatrixWorld();
   let viewH = 16.5 / camZoom;
   if (aspect < 1) viewH *= 1.18;
   const viewW = viewH * aspect;
